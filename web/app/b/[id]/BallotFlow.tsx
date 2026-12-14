@@ -201,7 +201,7 @@ function Flow({ id }: { id: string }) {
               <div><dt>Seat</dt><dd>{entry.seat}</dd></div>
               <div><dt>Ticket secret</dt><dd className={s.mono}>{short(entry.ticket, 8)}</dd></div>
             </dl>
-            <div className={s.others}><span className="led-n">{fmt(b.released ?? 0)}</span> other holds were cancelled in {secs(b.releaseMs)}. Nobody else paid a thing.</div>
+            <div className={s.others}>{b.released ? <><span className="led-n">{fmt(b.released)}</span> other {b.released === 1 ? "hold was" : "holds were"} cancelled in {secs(b.releaseMs)}. Nobody else paid a thing.</> : <>There were more seats than entries, so every entry in this ballot won.</>}</div>
             <div className={s.actionsRow}>
               <button className={`btn btn-light ${s.grow}`} onClick={() => setShowQR(true)}>Show at the gate</button>
               <Link href={`/verify?b=${b.id}`} className="btn btn-ghost">Verify draw</Link>

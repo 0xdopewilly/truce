@@ -1,153 +1,486 @@
-# Truce
+<div align="center">
 
-**Ticket ballots where entering doesn't cost you anything. Built on Fiber hold invoices.**
+# TRUCE
 
-Live on CKB testnet: **https://truce-ballot.vercel.app**
+**Ticket ballots where entering doesn't cost you anything.**
+Built on Fiber Network hold invoices, with every draw checkable on CKB.
 
-When a big show goes on sale, everyone races for the same seats. The site crashes, bots win, and fans
-pay resale prices. Some sellers run a ballot instead, but then everyone pays up front and the people who
-lose wait days or weeks for a refund.
+**[Open the live app →](https://truce-ballot.vercel.app)** &nbsp;·&nbsp; [Try it in 4 minutes](#try-it-in-4-minutes) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [For judges](#for-judges) &nbsp;·&nbsp; [Run it yourself](#run-it-yourself) &nbsp;·&nbsp; [FAQ](#faq)
 
-With Truce, entering a ballot **locks** the ticket price in your Fiber channel without paying it. When
-entries close, a CKB block that doesn't exist yet picks the winners. Winners are paid for in under a
-second. Everyone else's lock is cancelled, so their money was never spent and there is no refund to
-wait for. Anyone can re-run the draw in their browser and get the same winners.
+<img src="docs/img/home.jpg" alt="Truce home page: 'The ticket war ends here.' with live counters for holds placed, seats won, next draw and refunds owed" width="100%">
+
+<sub>Running for real on CKB testnet. Live totals come straight from the node: <a href="https://truce-ballot.vercel.app/api/stats">/api/stats</a></sub>
+
+</div>
+
+---
+
+## Contents
+
+1. [The problem](#the-problem)
+2. [The idea, in plain words](#the-idea-in-plain-words)
+3. [Try it in 4 minutes](#try-it-in-4-minutes) (with screenshots)
+4. [How it works](#how-it-works): hold invoices, the fair draw, the ticket
+5. [What is real and what is demo](#what-is-real-and-what-is-demo)
+6. [Live numbers](#live-numbers)
+7. [How Truce uses Fiber](#how-truce-uses-fiber)
+8. [For judges](#for-judges)
+9. [Architecture](#architecture)
+10. [Run it yourself](#run-it-yourself)
+11. [API](#api)
+12. [FAQ](#faq)
+13. [Glossary](#glossary)
+14. [What's next](#whats-next)
+
+---
+
+## The problem
+
+When a big show goes on sale, everyone hits the site at the same second. Taylor Swift's Eras Tour presale
+drew **3.5 billion system requests, four times Ticketmaster's previous record**, and the general sale was
+cancelled ([Ticketmaster](https://business.ticketmaster.com/press-release/taylor-swift-the-eras-tour-onsale-explained/)).
+The fastest connection or the best bot wins, and real fans pay resale prices.
+
+Many sellers have switched to **ballots**: you apply, a draw picks the winners, and the winners buy. The FIFA
+World Cup 2026 draw received **over 500 million ticket requests**
+([FIFA](https://inside.fifa.com/media-releases/over-500-million-ticket-requests-world-cup-2026-random-selection-draw)),
+and Wimbledon and most big Japanese concerts run ballots too. A ballot fixes the race, but it has to deal
+with money in one of two ways, and both are bad:
+
+| How the ballot handles money | What goes wrong |
+|---|---|
+| **Pay only if you win** (Wimbledon, FIFA 2026, Japanese lotteries) | Entering is free, so it is cheap to flood. Winners must then pay before a deadline, or a stored card is charged after the draw. Cards fail and people miss deadlines, so seats get re-drawn. |
+| **Pay up front, refund the losers** | Every fan's money is tied up. The seller has to refund most entrants, which takes days or weeks and costs fees. |
+| **Either way** | Fans have to trust that the draw was fair. Nobody can check it. |
+
+## The idea, in plain words
+
+> Truce works like a hotel holding a deposit on your card, with three differences. The hold is released in about
+> a second, not a week. The proof that you won *is* your ticket. Anyone can check that the draw was fair.
+
+1. **You enter by locking the ticket price.** Your money moves into a hold. You can't spend it elsewhere,
+   which proves you can pay, but it **has not been paid**. It is still yours.
+2. **Entries close.** Truce publishes a fingerprint of the full entry list, then names a future CKB
+   block, one that doesn't exist yet, to pick the winners.
+3. **That block appears.** Its hash decides the order. Nobody could know it in advance, Truce included.
+4. **If you win**, the hold completes in under a second. The payment hands you a secret code, and that
+   code is your ticket.
+5. **If you don't**, the hold is cancelled in about a second. Your money never moved, so there is
+   **nothing to refund**.
+6. **Anyone can re-run the draw** in their browser and get exactly the same winners.
+
+This is possible because of **Fiber Network**, CKB's payment-channel network. Fiber supports *hold
+invoices*: payments that can wait, locked, until the receiver either takes them or sends them back.
+That is exactly what a ballot entry is.
+
+---
+
+## Try it in 4 minutes
+
+Everything below is the real app at **https://truce-ballot.vercel.app**, captured from a live run.
+A public ballot opens every 3 minutes, and the next one opens the moment the last one closes.
+
+### 1. Enter a ballot
+
+Open **[/b/live](https://truce-ballot.vercel.app/b/live)**. It shows the show, the number of seats, how
+many entries are already locked and when entries close. Press **Lock 25 CKB to enter**.
+
+<img src="docs/img/enter.jpg" alt="Ballot page: Static Bloom, 12 locked so far, 10 seats, closes in 09:35, Lock 10 CKB to enter" width="100%">
+
+### 2. Your money is locked, not spent
+
+About 0.1–0.3 s later, your entry is a real hold on Fiber testnet. The page shows the route your money is
+locked along (*fan → hub → organiser*), your payment hash, and a countdown. Changed your mind? You can
+cancel the hold yourself while entries are still open.
+
+<img src="docs/img/locked.jpg" alt="Locked view: You're in. Locked in 0.32 s. 10 CKB held, still yours. Route fan3 → hub → organiser." width="100%">
+
+### 3. The draw waits for a block nobody has seen
+
+When entries close, Truce publishes the entry-list fingerprint and names the draw block: the current
+CKB tip + 3. The page shows the chain catching up, block by block.
+
+<img src="docs/img/drawing.jpg" alt="Drawing view: list fingerprint, draw block #23,389,366, chain tip #23,389,363, 3 blocks to go. 'Waiting for a block nobody has seen.'" width="100%">
+
+### 4a. You won: the secret is your ticket
+
+Winners are settled in under a second (**0.84 s** in this run). The payment's secret comes back to your
+wallet. That secret is the ticket, shown on the holographic TRUCE ticket with your seat.
+
+<img src="docs/img/won.jpg" alt="Won view: 'Your light was picked.' Paid in 0.84 s, seat SEC A · ROW 01 · SEAT 02, with the 3D TRUCE ticket" width="100%">
+
+Press **Show at the gate** to get the QR code a door scanner reads:
+
+<img src="docs/img/ticket-qr.jpg" alt="QR modal: Ballot 073, ADMIT ONE, SEC A · ROW 01 · SEAT 02" width="100%">
+
+### 4b. You didn't win: nothing to refund
+
+Your hold is cancelled about a second after the draw. You paid nothing, not even a fee.
+
+<img src="docs/img/lost.jpg" alt="Lost view: 'Not drawn this time.' Your 25 CKB was never paid; the hold was cancelled 2.1 s after the draw. Spendable again 25 CKB. Fees you paid 0." width="100%">
+
+### 5. The gate admits a ticket once
+
+Open **[/gate](https://truce-ballot.vercel.app/gate)**, then scan the QR code or paste the secret. The gate
+hashes it, finds the matching winning entry and admits it. A second scan of the same ticket is refused.
+
+<img src="docs/img/gate.jpg" alt="Gate: 'The secret is the ticket.' ADMIT ONE · Static Bloom · Ballot 073 · SEC A · ROW 01 · SEAT 02" width="100%">
+
+### 6. Check the draw yourself
+
+Open **[/verify](https://truce-ballot.vercel.app/verify)** and pick any drawn ballot. Your browser
+fetches the block hash from a **public CKB node** (testnet.ckb.dev, not our server), recomputes every
+score with its own blake2b and compares the result with what was paid. It shows **MATCH**, or
+MISMATCH if anything was changed.
+
+<img src="docs/img/verify.jpg" alt="Verify: Entry list ✓, Seed ✓ (block from testnet.ckb.dev), Ranking ✓, Outcome ✓, MATCH" width="100%">
+
+### 7. Run your own ballot (organiser view)
+
+Open **[/organise](https://truce-ballot.vercel.app/organise)**, choose the seats, price and closing time,
+and you get an organiser desk. Every entry is a light. You can see the money held, then press
+**Close entries & draw**.
+
+| Entries landing | Waiting for the block | Done |
+|---|---|---|
+| <img src="docs/img/desk-open.jpg" alt="Desk with 34 white lights = 34 holds, 340 CKB held"> | <img src="docs/img/desk-drawing.jpg" alt="Desk while drawing: list fingerprint and draw block"> | <img src="docs/img/desk-done.jpg" alt="Desk done: 10 orange lights paid, 24 cancelled; winners settled in 1.6 s"> |
+| 34 holds, 340 CKB held on the organiser's node. None of it is the organiser's yet. | List fingerprint published, draw block named | 10 paid in 1.6 s, 24 cancelled in 1.9 s, 0 failures, 0 refunds owed |
+
+### On a phone
+
+The whole flow is built for phones first, because that's where people buy tickets.
+
+<img src="docs/img/phones.jpg" alt="Three phone screens: home, won ticket, verify" width="100%">
+
+---
+
+## How it works
+
+### Hold invoices, explained
+
+A normal Fiber payment is instant and final. A **hold invoice** adds a pause:
 
 ```
- fan ──hold invoice──▶ hub ──▶ organiser         entries close: list fingerprint published,
-  │   (locked, not paid)                          draw block named = tip + 3
-  │
-  ├─ won:  organiser settles ─▶ payment completes, preimage reaches the fan = the ticket (QR)
-  └─ lost: organiser cancels ─▶ held payment fails back, nothing ever moved, nothing to refund
+ normal payment:   fan ──▶ hub ──▶ organiser                  done, final
+
+ hold invoice:     fan ──▶ hub ──▶ organiser                  arrives, but LOCKED
+                                      │
+                    organiser reveals the secret ──▶  payment completes  (winner)
+                    organiser cancels           ──▶  payment unwinds    (everyone else)
 ```
 
-## Try it (about 4 minutes)
+- The organiser creates an invoice that carries only a **payment hash**, the fingerprint of a secret that only
+  the organiser knows.
+- The fan pays it. The money travels to the organiser and **stops there, locked**. The organiser can't take
+  it without revealing the secret.
+- **Settle:** the organiser reveals the secret, the payment completes, and the secret travels back to the fan
+  as proof of payment.
+- **Cancel:** the organiser sends the payment back, and the fan's money is free again.
+- Every hold has an expiry. If the organiser simply vanished, the hold would time out and the money would go
+  back to the fan.
 
-1. Open **/b/live** and press **Lock 25 CKB**. A real hold invoice is paid over Fiber, and your entry
-   lights up in about 0.1–0.3 s.
-2. Entries close every 3 minutes. The page names the draw block, 3 blocks ahead of the current tip, and
-   waits for it to be mined.
-3. **Won:** your payment is settled and the preimage comes back to you. That preimage is your ticket,
-   shown as a QR on a holographic TRUCE ticket. **Lost:** your hold is cancelled, usually within about
-   1 s of the draw.
-4. Open **/verify** for any drawn ballot. Your browser fetches the block hash from a public CKB node
-   (testnet.ckb.dev, not our server), recomputes the ranking and shows MATCH or MISMATCH.
-5. Open **/gate** to scan or paste a winning ticket. It admits the ticket once and refuses it after
-   that.
-6. Open **/organise** to run your own ballot: choose the seats and price, watch every hold land on the
-   organiser desk, then press *Close entries & draw*.
+A ballot entry needs exactly this. The money is committed but not spent, and it's released to the
+right person in a second.
 
-Live totals come straight from the node: [`/api/stats`](https://truce-ballot.vercel.app/api/stats).
-At the time of writing (Dec 14), 35 draws had run with 1,655 holds placed, 409 winners paid and 1,202
-holds cancelled, and **0 refunds owed**. Median times were 0.12 s to lock an entry, 0.62 s to settle
-every winner and 0.81 s to cancel every losing hold.
+### The whole flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant F as Fan wallet
+    participant N as Hub node
+    participant O as Organiser (Truce)
+    participant C as CKB chain
+    O->>O: make a secret S and its hash P = ckb_hash(S)
+    O-->>F: hold invoice for P (ticket price)
+    F->>N: pay P
+    N->>O: pay P (held, not settled)
+    Note over F,O: money is locked along the route, nothing has changed hands
+    O->>O: entries close, publish list_hash, name draw block = tip + 3
+    O->>C: wait for the draw block
+    C-->>O: block hash (unknown to everyone until now)
+    O->>O: score every entry: ckb_hash(block hash ‖ P)
+    alt among the lowest scores (a winner)
+        O->>N: settle with S
+        N->>F: settle, F receives S = the ticket
+    else everyone else
+        O->>N: cancel
+        N->>F: cancel, money unlocked, nothing to refund
+    end
+```
+
+### The fair draw, and why the organiser can't rig it
+
+1. **At close**, Truce publishes `list_hash = ckb_hash(all payment hashes, sorted)`, the entry count and
+   `draw_block = current tip + 3`. From this moment the list is fixed.
+2. **When that block is mined**, each entry gets a score: `score = ckb_hash(block_hash ‖ payment_hash)`.
+3. **The lowest scores win**, one per seat. Seats are handed out in rank order (SEC A · ROW 01 · SEAT 01 first).
+
+`ckb_hash` is blake2b-256 with the personalisation `ckb-default-hash`, the same hash CKB itself uses.
+
+To rig a draw, an organiser would have to do one of these:
+
+| Cheat | Why it fails |
+|---|---|
+| Add or drop entries after seeing who wins | The list fingerprint was published before the block existed. Any change breaks the MATCH on /verify. |
+| Pick a block that gives a result they like | The block number is named before it's mined, and its hash is outside Truce's control. |
+| Reorder the winners | Anyone can recompute the scores: the rule is public, and the data is the published list plus a public block hash. |
+
+### The ticket
+
+When a winning hold settles, the fan's wallet receives the payment's **secret (the preimage)**. Only a
+winner can have it, because the organiser releases it only by settling that exact payment. The ticket QR
+is simply `truce:<secret>`. At the door, the gate hashes the secret, finds the winning entry with that
+payment hash, shows the seat, and marks it used. No account, no PDF, and it works once.
+
+---
 
 ## What is real and what is demo
 
-| Real | Demo (declared) |
+We want you to know exactly what you're looking at.
+
+| ✅ Real | 🧪 Demo (declared) |
 |---|---|
-| 5 `fnn` v0.10.1 nodes on CKB testnet (organiser, hub, three fan wallets), with channels funded on chain (table in [`fiber/NOTES.md`](fiber/NOTES.md)) | **Your entry is paid by one of three demo wallet nodes that we run.** Browsers can't hold a Fiber channel reliably yet, so the site's *Lock* button tells a fan node to pay. |
-| Every entry is a real hold invoice (`new_invoice` with a `payment_hash` only) paid over a pinned route | **The crowd:** the other entries in each public ballot come from the same three fan nodes. |
-| Winners are `settle_invoice`d and losers `cancel_invoice`d, with timings measured on the nodes | **Demo upkeep:** after each draw, the organiser node sends the winners' money back to the fan nodes so the demo can run all week. A real organiser keeps it. |
-| The draw seed is a real CKB testnet block hash, named after entries close | The shows and venues are fictional. |
-| The ticket is the real payment preimage the payer node received, and the gate checks it | Testnet CKB only. |
+| **5 Fiber nodes** (`fnn` v0.10.1) on CKB testnet: an organiser, a hub and three fan wallets. The channels are funded on chain; the funding transactions are in [`fiber/NOTES.md`](fiber/NOTES.md). | **Your entry is paid by one of three demo wallet nodes that we run.** Browsers can't hold a Fiber channel reliably yet, so the site's *Lock* button asks a fan node to pay. Everything after that is real Fiber. |
+| **Every entry is a real hold invoice**, paid over a real route (fan → hub → organiser) | **The crowd:** the other entries in each public ballot come from the same three fan nodes. |
+| Winners are really **settled** and losers really **cancelled**. Timings are measured on the nodes. | **Demo upkeep:** after each draw, the organiser node sends the winners' money back to the fan nodes so the demo can keep running all week. A real organiser keeps it. |
+| The draw seed is a **real CKB testnet block hash**, named before it exists. /verify fetches it from a public node. | **The shows and venues are fictional.** |
+| The ticket is the **real preimage** the payer node received. The gate checks it and admits it once. | **Testnet CKB only** (free from the faucet). |
 
-Hosting: the site is on Vercel. It proxies `/api/*` through a Cloudflare tunnel to the Truce API, which
-runs next to the five nodes on one machine. Only the API is exposed; the nodes' RPC ports stay bound to
-127.0.0.1. If that machine is offline, the site says so, and every past draw can still be checked by
-hand from the published data.
+**Hosting:** the site runs on Vercel. It forwards `/api/*` through a Cloudflare tunnel to the Truce API,
+which runs next to the five nodes on one machine. Only the Truce API is exposed; the nodes' own control
+ports stay private (bound to 127.0.0.1). A watchdog restarts any part that stops. If the machine is
+offline, the site says so, and every past draw can still be checked on /verify.
 
-## The draw, and why the organiser can't rig it
+## Live numbers
 
-- **At close** the organiser publishes `list_hash = ckb_hash(sorted payment hashes)`, the entry count and
-  `draw_block = tip + 3`. The list is now fixed, and nobody, including us, knows that block's hash yet.
-- **When that block exists:** `score_i = ckb_hash(block_hash ‖ payment_hash_i)`. The lowest `seats`
-  scores win. Seats are given in rank order.
-- `ckb_hash` is blake2b-256 with the personalisation `ckb-default-hash`, the same as CKB itself.
-- **/verify** recomputes all of this in the browser, with its own blake2b and a block hash it fetched
-  itself, and compares it with what the organiser settled.
-
-Rigging needs one of two things. The organiser could add or drop entries after seeing the block, but
-the list fingerprint is published before the block exists. Or they could pick which block to use, but
-it is named in advance.
-
-## How it uses Fiber
-
-| Fiber feature | Where |
-|---|---|
-| **Hold invoices**: `new_invoice` with `payment_hash` (no preimage) and `hash_algorithm: ckb_hash`. The organiser keeps the preimage until the draw. | `server/src/engine.ts` → `enter()` |
-| `settle_invoice` for winners and `cancel_invoice` for losers, all at once right after the draw | `engine.ts` → `draw()` |
-| **Pinned routes**: `build_router` (hops fan → hub → organiser) then `send_payment_with_router`, spread round-robin over the organiser's two channels | `engine.ts` → `pay()` |
-| `subscribe_store_changes` over the pubsub WebSocket (`PutCkbInvoiceStatus` Received) marks an entry *held* the moment its money is locked; a 2 s poll backs it up | `engine.ts` → `init()` |
-| On the payer node, `get_payment` returns the preimage once the payment settles; that preimage is the ticket | `engine.ts` → `draw()` |
-| A fan can cancel their own hold while entries are open (*Changed your mind?*) | `engine.ts` → `leave()` |
-
-Things we learned the hard way (details in [`fiber/NOTES.md`](fiber/NOTES.md)):
-
-- `final_expiry_delta` must be **at least the channel's `tlc_expiry_delta` (4 h)**. `build_router` spaces
-  the hops by the final delta, and below 4 h every pinned route fails with
-  `route hop incoming_tlc_expiry is too small`.
-- Each channel direction allows **125 in-flight TLCs**, so the number of entries one ballot can hold at
-  once is 125 × the organiser's inbound channels. We run two and refuse new entries above 230 in flight.
-- Holds of minutes to hours are reliable; multi-day holds are not, because of the expiry deltas. That is
-  why public ballots here run for minutes, not weeks.
-
-## Run it yourself
-
-You need Node 22.5+ (for `node:sqlite`), pnpm, the `fnn` v0.10.1 release binary in `fiber/bin/`, and testnet CKB
-from the faucet. The faucet is free and its API needs no captcha; see NOTES.
-
-```bash
-# 1. Fiber: keys, faucet, five nodes, channels  (full walkthrough in fiber/NOTES.md)
-cd fiber && pnpm install
-npx tsx scripts/gen-keys.ts            # then claim faucet CKB for each address (NOTES: Faucet)
-python3 -I scripts/gen-configs.py && scripts/nodes.sh start
-npx tsx scripts/split-cells.ts hub 8 500 && npx tsx scripts/setup-channels.ts
-
-# 2. API on :8740 (public ballots every ROLL_MS; data in server/data/truce.db)
-cd ../server && pnpm install && ROLL_MS=180000 npx tsx src/server.ts
-
-# 3. Site on :3000, proxying /api to the API
-cd ../web && pnpm install && pnpm build && TRUCE_API=http://127.0.0.1:8740 pnpm start
-```
-
-`ops/keepalive.sh` keeps the hosted demo running. It restarts any node, the API or the tunnel that
-stops, and re-points Vercel when the tunnel address changes.
-
-## API
+At Dec 14, 23:44 UTC (live values at [`/api/stats`](https://truce-ballot.vercel.app/api/stats)):
 
 | | |
 |---|---|
+| Draws run | **63** |
+| Holds placed on Fiber testnet | **2,789** |
+| Winners paid | **732** |
+| Holds cancelled (losers, nothing paid) | **2,014** |
+| Refunds owed | **0** |
+| Median time to lock an entry | **0.21 s** |
+| Median time to settle every winner of a draw | **0.73 s** |
+| Median time to cancel every losing hold | **1.05 s** |
+
+Before the public demo, a stress test locked **250 entries at once in 4.7 s with zero failures**. Run
+logs are in `fiber/runs/`.
+
+---
+
+## How Truce uses Fiber
+
+| Fiber feature | What Truce does with it | Code |
+|---|---|---|
+| **Hold invoice**: `new_invoice` with a `payment_hash` only and `hash_algorithm: "ckb_hash"` | Every ballot entry. The organiser keeps the preimage until the draw. | `server/src/engine.ts` → `enter()` |
+| **Pinned routes**: `build_router` (fan → hub → organiser), then `send_payment_with_router` | Pays each entry on a known path, spread round-robin over the organiser's two channels | `engine.ts` → `pay()` |
+| **Store subscription**: `subscribe_store_changes` over the pubsub WebSocket | Marks an entry *held* the moment `PutCkbInvoiceStatus` says Received. A 2 s poll backs it up. | `engine.ts` → `init()` |
+| **`settle_invoice`** | Pays every winner, all at once, right after the draw | `engine.ts` → `draw()` |
+| **`cancel_invoice`** | Releases every losing hold, all at once. Also used when a fan cancels their own entry. | `engine.ts` → `draw()`, `leave()` |
+| **`get_payment`** on the payer node | Confirms the outcome and reads the preimage, which becomes the ticket | `engine.ts` → `draw()` |
+| **`list_channels`** | Live channel balances and in-flight holds, shown at `/api/network` | `engine.ts` → `network()` |
+| **CKB RPC**: `get_tip_block_number`, `get_block_hash` | Names the draw block and reads its hash as the seed | `server/src/ckb.ts` |
+
+**What we learned building on Fiber** (full notes in [`fiber/NOTES.md`](fiber/NOTES.md)):
+
+- **`final_expiry_delta` must be at least the channel's `tlc_expiry_delta` (4 hours here).** `build_router`
+  spaces each hop by the final delta. Below 4 h, every pinned route fails with
+  `route hop incoming_tlc_expiry is too small`.
+- **Each channel direction can carry at most 125 in-flight payments.** One ballot can therefore hold
+  125 × (organiser channels) entries at once. We run two channels and stop taking entries above 230 in flight.
+- **Short holds are solid; very long ones aren't.** Holds lasting minutes or hours work reliably. Holds lasting
+  days push against the expiry deltas, so public ballots here last minutes. A real sale would use a ballot
+  window of hours, or several rounds.
+- **WSL has no IPv6,** so the nodes reach CKB through a small IPv4 proxy (`fiber/scripts/ckb-proxy.mjs`).
+
+---
+
+## For judges
+
+How Truce maps to each judging criterion:
+
+| Criterion | Where to see it |
+|---|---|
+| **Functional completeness** | The full loop is live: enter → hold → close → public seed → settle or cancel → ticket → gate → verify. Organisers can create their own ballots from [/organise](https://truce-ballot.vercel.app/organise). [Try it in 4 minutes](#try-it-in-4-minutes). |
+| **User flow and experience** | One button to enter, and every state explained on screen (locked, waiting for the block, won, released). Fans can cancel their own hold, and every page works on a phone. [Screenshots](#try-it-in-4-minutes). |
+| **Relevance to Fiber and CKB** | Hold invoices are the product, not a payment add-on. Settle and cancel decide the ballot, the preimage is the ticket, and a CKB block hash is the seed. [How Truce uses Fiber](#how-truce-uses-fiber). |
+| **Technical soundness** | Pinned routes, the TLC cap handled, real timings, zero failures since the channels were rebalanced, and a watchdog. The draw can be checked independently. [Live numbers](#live-numbers), [`fiber/NOTES.md`](fiber/NOTES.md). |
+| **User friendliness** | Plain words throughout ("locked, not spent"), no wallet set-up for the demo, and a QR ticket. |
+| **Market viability** | It fixes the payment gap in ballots that FIFA, Wimbledon and Japanese promoters already run. Business model: a small fee per ticket drawn; losing entries cost no one anything. [The problem](#the-problem). |
+| **Documentation quality** | This README, [`fiber/NOTES.md`](fiber/NOTES.md) (node setup, RPC payloads, timing rules) and comments in the code. |
+| **Practical usefulness** | Any oversubscribed sale: concerts, football, festivals, limited product drops. |
+| **Potential for further development** | Fans paying from their own wallet, one entry per verified fan, face-value resale by passing the secret on, mainnet. [What's next](#whats-next). |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TB
+    U["Browser<br/>truce-ballot.vercel.app"] -->|"/api/*"| V["Vercel rewrite"]
+    V --> T["Cloudflare tunnel"]
+    T --> A["Truce API<br/>node:http + SQLite"]
+    U -.->|"/verify reads the block hash itself"| P["testnet.ckb.dev<br/>public CKB node"]
+    A -->|"tip, block hash"| K["CKB testnet RPC"]
+    A -->|"JSON-RPC + pubsub"| O
+    A -->|"JSON-RPC"| F1 & F2 & F3
+    subgraph FN["Fiber testnet nodes, one machine"]
+        F1[("fan1")] --- H[("hub")]
+        F2[("fan2")] --- H
+        F3[("fan3")] --- H
+        H ===|"2 channels"| O[("organiser")]
+    end
+```
+
+| Folder | What's inside |
+|---|---|
+| `fiber/` | Node setup: key generation, configs (public parts only), channel opening, a typed RPC client, stress-test scripts, and `NOTES.md` with everything learned |
+| `server/` | The Truce API. `engine.ts` (ballots, holds, close, draw, settle/cancel, gate), `db.ts` (node:sqlite), `server.ts` (HTTP + server-sent events, rate limits), `hash.ts` (ckb_hash, draw order) |
+| `web/` | Next.js 16 site. One persistent three.js stage (the "light ocean" crowd) with camera shots per page. `lib/draw.ts` is the in-browser verifier. Fonts: Sporting Grotesque, Array, Ronzino. |
+| `ops/` | `keepalive.sh`, the watchdog that keeps the hosted demo running |
+| `docs/img/` | Screenshots used in this README |
+
+**Why the site keeps polling the API:** ballots, entries and timings live in SQLite on the API side. The
+site polls every 1–2 s. Locally it also listens to server-sent events, but the quick tunnel buffers
+those, so the hosted site only polls. Rate limits count each visitor's real IP, read from the first
+`x-forwarded-for` hop.
+
+## Run it yourself
+
+**You need:** Node 22.5+ (for `node:sqlite`), pnpm, Python 3, the `fnn` v0.10.1 release binary in
+`fiber/bin/`, and testnet CKB. The faucet is free, and its API needs no captcha.
+
+```bash
+# 1) Fiber nodes and channels (step-by-step detail in fiber/NOTES.md)
+cd fiber && pnpm install
+npx tsx scripts/gen-keys.ts                 # keys + testnet addresses for 5 nodes
+#    claim faucet CKB for each address (see NOTES.md → "Faucet")
+python3 -I scripts/gen-configs.py           # renders nodes/<name>/config.yml
+scripts/nodes.sh start                      # starts the CKB proxy + 5 nodes
+npx tsx scripts/split-cells.ts hub 8 500    # gives the hub several cells to fund channels with
+npx tsx scripts/setup-channels.ts           # connects peers, opens fan→hub and hub→organiser channels
+scripts/nodes.sh status                     # all five should show their channels
+
+# 2) The Truce API on :8740 (a public ballot every ROLL_MS; data in server/data/truce.db)
+cd ../server && pnpm install
+ROLL_MS=180000 npx tsx src/server.ts
+
+# 3) The site on :3000, forwarding /api to the API
+cd ../web && pnpm install && pnpm build
+TRUCE_API=http://127.0.0.1:8740 pnpm start
+```
+
+Open http://localhost:3000 and enter the live ballot. To check that Fiber works on its own, without the
+site, run `npx tsx scripts/spike-hold.ts fan1 10` in `fiber/`. It pays two hold invoices, settles one and
+cancels the other.
+
+To keep everything running unattended, schedule `ops/keepalive.sh` every few minutes with cron. It
+restarts any node, the API or the tunnel that stops, and if the tunnel's address changes it points the
+Vercel site at the new one. Run `ops/keepalive.sh status` to see what's up.
+
+## API
+
+All responses are JSON. Public data needs no auth. An entry's private view needs its token, and closing
+a ballot needs the organiser key.
+
+| Method & path | What it does |
+|---|---|
 | `GET /api/stats` | Totals and median timings |
-| `GET /api/ballots` | The live ballot id plus open and recent ballots |
-| `GET /api/ballots/:id` | One ballot: status, list hash, draw block, seed, results (`?entries` adds every entry) |
-| `POST /api/ballots/:id/enter` | Enter. Returns the entry and a private token. |
-| `GET /api/entries/:id` | Your entry (Bearer token): status, timings, rank, seat, ticket |
-| `POST /api/entries/:id/leave` | Cancel your hold while the ballot is open |
-| `POST /api/ballots` | Create a ballot (seats, price, crowd, closeIn). Returns the organiser key. |
-| `POST /api/ballots/:id/close` | Close and draw (Bearer organiser key) |
+| `GET /api/ballots` | `{ live, ballots }`: the live public ballot id, plus open and recent ballots |
+| `GET /api/ballots/:id` | One ballot: status, seats, price, list hash, draw block, seed, results. Add `?entries` for every entry. |
+| `POST /api/ballots/:id/enter` | Enter. Returns the entry and a private `token`. |
+| `GET /api/entries/:id` | Your entry (`Authorization: Bearer <token>`): status, lock time, rank, seat, ticket |
+| `POST /api/entries/:id/leave` | Cancel your hold while entries are open |
+| `POST /api/ballots` | Create a ballot `{ title, venue, seats, price, crowd, closeIn }`. Returns `{ id, key }`. |
+| `POST /api/ballots/:id/close` | Close entries and draw (`Authorization: Bearer <key>`) |
 | `POST /api/gate` | `{ ticket, admit }`: check a ticket, or admit it once |
-| `GET /api/network` | Live channel snapshot |
-| `GET /api/ballots/:id/events` | Server-sent events (used locally; the hosted site polls) |
+| `GET /api/network` | Live channel snapshot: balances and in-flight holds |
+| `GET /api/ballots/:id/events` | Server-sent events for one ballot (`/api/events` for all) |
 
-## Layout
+Testnet limits: custom ballots allow up to 40 seats, 20 CKB and 60 demo entries, and at most two can run
+at once.
 
-```
-fiber/   node setup, configs (public parts only), RPC client, spike scripts, NOTES.md
-server/  Truce API: engine (ballots, holds, draw, settle/cancel, gate), node:sqlite store, HTTP + SSE
-web/     Next.js site: one WebGL stage (three.js) with camera shots per page; Sporting Grotesque,
-         Array and Ronzino fonts; lib/draw.ts is the in-browser verifier
-ops/     keepalive.sh for the hosted demo
-```
+---
 
-## Not solved yet
+## FAQ
 
-- **One fan, one entry.** Holds make extra entries expensive to lock but not impossible. A real
-  launch would cap entries per verified fan, for example with a signed ID from the seller's account
-  system.
-- **Wallets.** In production the fan's own wallet pays the hold invoice: a mobile Fiber wallet, or an
-  LSP such as the Hosted LSP in fnn v0.11. The server only ever needs the invoice.
-- **Mainnet.** Nothing here depends on testnet except the faucet funding.
+**Is this a lottery?**
+No. You pay face value, and only if you get a ticket. Nobody loses money for taking part. It is the same
+allocation method Wimbledon and FIFA use, minus the payment problems.
 
-Keys and node stores are gitignored. The 64-hex values in the committed node configs are public script
-hashes.
+**What does it cost a fan?**
+If you lose: nothing, not even a fee, because a cancelled hold never completes. If you win: the ticket
+price plus the hub's routing fee (0.1% on our testnet hub).
+
+**What if the organiser takes the money and never draws?**
+They can't take it. Locked money only moves if the organiser settles, and settling hands the winner their
+ticket. If the organiser disappeared, every hold would expire and go back to the fan. Our holds expire
+after 4 hours, and draws happen within minutes.
+
+**Could the organiser cancel the whole ballot because they dislike the result?**
+They could refuse to settle, but no fan would lose money, and the result would still be public: /verify
+shows who should have won. A real deployment would add a public commitment from the organiser to settle
+whatever the draw says.
+
+**Could a CKB miner pick the block hash?**
+In theory a miner could throw away a block they found to try again, giving up the block reward. For ticket
+draws that isn't worth it. A high-value draw could combine several future blocks.
+
+**Can I enter many times?**
+Each entry locks the full price, so mass entries need a lot of money locked up. That money comes back,
+though, so this alone doesn't stop a determined buyer. A real launch would cap entries per verified fan
+(see [What's next](#whats-next)).
+
+**Why not a normal card pre-authorisation?**
+Card holds take days to release, cost the seller fees for every hold, and can fail when charged later. Nobody
+can check a draw that uses them. A Fiber hold is released in about a second, and the proof of payment
+doubles as the ticket.
+
+**How big can a ballot be?**
+One channel carries at most 125 holds at once, so capacity grows with the organiser's inbound channels:
+two here, so 230 at a time with headroom. The stress test locked 250 entries at once in 4.7 s. Bigger
+sales would add channels or hubs, or open entries in waves.
+
+**Where is my ticket kept?**
+The secret arrives at the wallet that paid. In this demo that's a fan node we run, so the site shows it to
+you. In production it would be your own wallet.
+
+**Why can't I use my own wallet yet?**
+A browser can't hold a Fiber channel reliably today. The server side doesn't care who pays: it only needs
+its hold invoice paid, so a phone wallet or a hosted Lightning-style service (LSP) slots straight in.
+
+---
+
+## Glossary
+
+| Word | Meaning |
+|---|---|
+| **CKB** | Nervos's layer-1 blockchain, and its coin. Testnet CKB is free and has no value. |
+| **Fiber Network** | CKB's payment-channel network. Payments are off chain, instant and cheap; only channel opening and closing touch the chain. |
+| **Channel** | Two nodes lock CKB on chain once and then pay each other off chain as often as they like. |
+| **Hub** | A node with channels to many others, so payments can travel through it. |
+| **Invoice** | A payment request: amount, recipient, and the hash of a secret. |
+| **Hold invoice** | An invoice whose payment waits, locked, until the receiver settles or cancels it. |
+| **Preimage / secret** | The secret behind a payment hash. Revealing it completes the payment. In Truce it's the ticket. |
+| **Payment hash** | The fingerprint of the secret. It identifies an entry publicly without giving the ticket away. |
+| **Settle / cancel** | Complete a held payment (the winner pays) or send it back (the loser keeps their money). |
+| **Block hash** | The fingerprint of a CKB block. Nobody can predict it before the block exists, so it makes a fair random seed. |
+| **TLC** | A time-locked contract, Fiber's in-flight payment. A held entry is one TLC on each channel along its route. |
+
+## What's next
+
+- **Fans pay from their own wallet:** a mobile Fiber wallet, or fnn v0.11's Hosted LSP. The API only needs its
+  invoice paid.
+- **One entry per verified fan:** a signed ID from the seller's existing account system, checked at entry.
+- **Seller dashboard:** scheduled ballots, multi-tier pricing, and exports for the door team.
+- **Face-value resale:** a winner passes the secret on, and the gate admits whoever holds it once.
+- **Mainnet**, with a first real promoter. Nothing in the design depends on testnet.
+
+---
+
+<sub>Keys and node stores are gitignored. The 64-hex values in the committed node configs are public
+script hashes. Truce is an entry to the Nervos "Show Me the Use Case" Fiber hackathon (December 2026).</sub>

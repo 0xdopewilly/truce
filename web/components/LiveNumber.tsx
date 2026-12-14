@@ -12,7 +12,8 @@ export default function LiveNumber({ value, dp = 0, ms = 900 }: { value: number 
     const dur = a === 0 ? ms * 1.8 : ms;
     let raf = 0;
     const tick = (t: number) => {
-      const p = Math.min(1, (t - t0) / dur);
+      // rAF stamps can predate t0 by a frame; unclamped, p < 0 makes the ease dip below the start value
+      const p = Math.max(0, Math.min(1, (t - t0) / dur));
       const x = a + (value - a) * (1 - Math.pow(1 - p, 4));
       setV(x); from.current = x;
       if (p < 1) raf = requestAnimationFrame(tick);

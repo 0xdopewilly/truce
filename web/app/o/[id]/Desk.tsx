@@ -76,7 +76,7 @@ export default function Desk({ id }: { id: string }) {
               <>
                 <dl className={s.rows}>
                   <div><dt>Winners settled</dt><dd><span className="led-n">{b.winners}</span> in {secs(b.settleMs)}</dd></div>
-                  <div><dt>Holds cancelled</dt><dd><span className="led-n">{fmt(b.released ?? 0)}</span> in {secs(b.releaseMs)}</dd></div>
+                  <div><dt>Holds cancelled</dt><dd>{b.released ? <><span className="led-n">{fmt(b.released)}</span> in {secs(b.releaseMs)}</> : "None, every entry won"}</dd></div>
                   <div><dt>Failures</dt><dd><span className="led-n">{b.failures ?? 0}</span></dd></div>
                   <div><dt>Refunds you owe</dt><dd><span className="led-n">0</span></dd></div>
                 </dl>
