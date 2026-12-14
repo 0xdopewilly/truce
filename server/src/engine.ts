@@ -125,7 +125,8 @@ export class Engine {
   private clear(id: string) { for (const t of this.timers.get(id) ?? []) clearTimeout(t); this.timers.delete(id); }
 
   ensureRolling() {
-    const open = (q.openBallots.all() as BallotRow[]).find((b) => b.kind === "rolling");
+    // only a ballot still taking entries counts: the next one opens the moment the last one closes
+    const open = (q.openBallots.all() as BallotRow[]).find((b) => b.kind === "rolling" && b.status === "open");
     if (open) return open.id;
     const seq = Number(meta.get("seq") ?? "12");
     const [title, venue] = SHOWS[seq % SHOWS.length];
@@ -219,6 +220,7 @@ export class Engine {
     this.clear(id);
     update("ballots", id, { status: "closing", closed_at: now() });
     this.emit(id, { type: "closing" });
+    if (b.kind === "rolling") this.ensureRolling();
     // let entries already on the wire land (they were paid before the close)
     for (let i = 0; i < 12 && (q.entriesWith.all(id, "issued") as EntryRow[]).length; i++) await sleep(250);
     for (const e of q.entriesWith.all(id, "issued") as EntryRow[]) await this.fail(e, "arrived after entries closed");
