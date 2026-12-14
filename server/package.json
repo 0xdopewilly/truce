@@ -1,0 +1,19 @@
+{
+  "name": "truce-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "blakejs": "1.2.1",
+    "tsx": "^4.23.16",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/ws": "^8.18.2",
+    "typescript": "^5.9"
+  }
+}

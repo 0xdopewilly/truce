@@ -1,0 +1,11 @@
+# private keys and node state never leave this machine
+nodes/*/ckb/
+nodes/*/fiber/
+nodes/*/*.log
+nodes/*/*.pid
+nodes/*/key.plain
+.secrets/
+node_modules/
+bin/
+runs/ckb-proxy.log
+runs/*.pid

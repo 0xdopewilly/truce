@@ -1,0 +1,152 @@
+/* The nav is the lighting rig: a truss across the top, a lamp over every link. Hovering a link switches its lamp
+   on, throws a cone of light onto the label, and swings the real stadium spotlight toward it. */
+
+.bar {
+  position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--nav-h);
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 22px;
+  padding: 0 var(--pad); view-transition-name: nav;
+  transition: background-color 0.5s var(--ease-out), border-color 0.5s;
+  border-bottom: 1px solid transparent;
+}
+.bar[data-condensed] { background-color: rgba(6, 7, 10, 0.86); border-bottom-color: var(--line); }
+.bar[data-open] { background-color: transparent; border-bottom-color: transparent; }
+
+.truss {
+  position: absolute; left: var(--pad); right: var(--pad); top: 15px; height: 6px; pointer-events: none;
+  background:
+    linear-gradient(var(--line-2), var(--line-2)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 5px / 100% 1px no-repeat,
+    repeating-linear-gradient(60deg, transparent 0 7px, var(--line) 7px 8px);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  transition: opacity 0.5s;
+}
+.bar[data-condensed] .truss { opacity: 0.35; }
+
+/* brand */
+.brand { display: inline-flex; align-items: center; gap: 12px; height: 44px; }
+.word { font-family: var(--display); font-weight: 700; font-size: 21px; letter-spacing: 0.04em; }
+.mark circle { fill: #77736c; transition: fill 0.25s; transition-delay: calc(var(--i) * 55ms); }
+.mark circle:nth-child(5) { fill: var(--bone); }
+.mark[data-lit] circle { fill: var(--bone); }
+.mark[data-lit] circle:nth-child(5) { fill: var(--vermillion); }
+
+/* links on the rig */
+.links { justify-self: center; position: relative; display: flex; gap: 4px; height: 44px; }
+.link { position: relative; display: flex; align-items: center; height: 44px; padding: 0 16px; color: var(--bone-3); font-size: 15px; font-weight: 500; }
+.label { position: relative; z-index: 1; transition: color 0.35s var(--ease-out); }
+.link[data-lit] .label, .link[data-active] .label { color: var(--bone); }
+.lamp {
+  position: absolute; top: -1.5px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%;
+  background: #2b2e36; box-shadow: 0 0 0 1px rgba(242, 239, 233, 0.08); transition: background 0.25s, box-shadow 0.4s;
+}
+.link[data-lit] .lamp { background: #fff4e4; box-shadow: 0 0 0 3px rgba(255, 240, 220, 0.1); }
+.link[data-active] .lamp { background: var(--vermillion); }
+.cone {
+  position: absolute; top: 3px; left: 50%; width: 130%; height: 40px; transform: translateX(-50%) scaleY(0.2); transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255, 244, 228, 0.34), rgba(255, 244, 228, 0.03) 85%);
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); opacity: 0; pointer-events: none;
+  transition: opacity 0.35s var(--ease-out), transform 0.6s var(--ease-out);
+}
+.link[data-lit] .cone { opacity: 1; transform: translateX(-50%) scaleY(1); }
+.pool {
+  position: absolute; left: 0; bottom: -4px; height: 12px; width: 80px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 240, 220, 0.28), transparent); opacity: 0;
+  transition: transform 0.6s var(--ease-spring), width 0.6s var(--ease-spring), opacity 0.3s;
+}
+.pool[data-on] { opacity: 1; }
+
+/* the scoreboard: a live LED ribbon */
+.board {
+  position: relative; display: flex; align-items: center; height: 40px; width: clamp(200px, 21vw, 330px); overflow: hidden;
+  border-radius: 10px; border: 1px solid var(--line);
+  background: radial-gradient(circle, #1a1c22 0.8px, transparent 1.15px) 0 0 / 4px 4px, #08090c;
+  transition: border-color 0.3s, transform 0.5s var(--ease-out);
+}
+.board:hover { border-color: var(--line-2); }
+.live {
+  position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--vermillion); z-index: 2;
+}
+.live::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--vermillion); animation: ping 1.8s var(--ease-out) infinite; }
+@keyframes ping { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.boardTrack {
+  display: flex; white-space: nowrap; padding-left: 30px; font-family: var(--led-n); font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; color: #ffe6c7;
+  mask-image: linear-gradient(90deg, transparent 22px, #000 40px, #000 calc(100% - 24px), transparent);
+}
+.boardRun { display: inline-block; animation: marquee 26s linear infinite; }
+@keyframes marquee { to { transform: translateX(-100%); } }
+
+/* menu button: three lamps; open, they collapse into the one that got picked */
+.menuBtn {
+  display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px 0 20px; border-radius: 999px;
+  border: 1px solid var(--line-2); font-size: 15px; font-weight: 500; transition: border-color 0.3s, background 0.3s;
+}
+.menuBtn:hover { border-color: var(--bone); }
+.menuWord { display: block; height: 1.25em; overflow: hidden; }
+.menuWord span { display: block; line-height: 1.25; }
+.menuDots { display: inline-flex; gap: 3px; }
+.menuDots i { width: 5px; height: 5px; border-radius: 50%; background: var(--bone); transition: transform 0.5s var(--ease-spring), background 0.3s; }
+.bar[data-open] .menuDots i:first-child { transform: translateX(8px); }
+.bar[data-open] .menuDots i:last-child { transform: translateX(-8px); }
+.bar[data-open] .menuDots i:nth-child(2) { background: var(--vermillion); transform: scale(1.4); }
+
+/* ---------------------------------------------------------------- house menu */
+.house {
+  position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: 1fr minmax(300px, 380px); align-items: end; gap: 6vw;
+  padding: calc(var(--nav-h) + 8vh) var(--pad) 7vh;
+  background: linear-gradient(180deg, rgba(6, 7, 10, 0.55) 0%, rgba(6, 7, 10, 0.72) 45%, rgba(6, 7, 10, 0.94) 100%);
+  visibility: hidden; opacity: 0; transition: opacity 0.6s var(--ease-out), visibility 0s linear 0.6s;
+}
+.house[data-open] { visibility: visible; opacity: 1; transition: opacity 0.5s var(--ease-out), visibility 0s; }
+
+.houseRig { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--nav-h) + 18px); height: 1px; background: var(--line); }
+.houseLamp {
+  position: absolute; top: -4px; left: calc((18% + var(--i) * 20%) - 4px); width: 9px; height: 9px; border-radius: 50%;
+  background: #2b2e36; transform: scale(0); transition: transform 0.5s var(--ease-spring), background 0.3s, box-shadow 0.3s;
+}
+.house[data-open] .houseLamp { transform: scale(1); transition-delay: calc(var(--i) * 90ms + 150ms), 0s, 0s; background: #8b877f; }
+.house[data-open] .houseLamp[data-hot] { background: #fff4e4; box-shadow: 0 0 0 4px rgba(255, 240, 220, 0.12); }
+
+.houseList { display: flex; flex-direction: column; }
+.houseItem {
+  display: grid; grid-template-columns: 56px auto 1fr; align-items: baseline; gap: 18px; padding: 0.9vh 0 1.2vh;
+  border-top: 1px solid var(--line); transition: opacity 0.45s var(--ease-out);
+}
+.houseItem:last-child { border-bottom: 1px solid var(--line); }
+.houseItem[data-dim] { opacity: 0.3; }
+.houseIdx { font-family: var(--led-n); font-weight: 700; font-size: 14px; letter-spacing: 0.1em; color: var(--bone-3); }
+.houseMask { display: block; overflow: hidden; padding: 0.04em 0.06em 0.1em 0; }
+.houseLabel {
+  display: block; white-space: nowrap; font-family: var(--display); font-weight: 700; font-size: clamp(40px, min(5.6vw, 10.5vh), 96px); line-height: 0.96; letter-spacing: -0.02em;
+  transform: translateY(110%); transition: transform 0.4s var(--ease-in-out), color 0.3s;
+}
+.house[data-open] .houseLabel { transform: none; transition: transform 1s var(--ease-out) calc(var(--i) * 70ms + 160ms), color 0.3s; }
+.houseItem[data-hot] .houseLabel { color: var(--vermillion); }
+.houseMeta { justify-self: end; font-size: 15px; color: var(--bone-3); opacity: 0; transform: translateY(8px); transition: opacity 0.3s, transform 0.3s; }
+.house[data-open] .houseMeta { opacity: 1; transform: none; transition: opacity 0.6s var(--ease-out) calc(var(--i) * 70ms + 420ms), transform 0.6s var(--ease-out) calc(var(--i) * 70ms + 420ms); }
+
+.houseSide {
+  border: 1px solid var(--line); border-radius: 22px; padding: 22px; background: rgba(6, 7, 10, 0.72);
+  opacity: 0; transform: translateY(24px); transition: opacity 0.3s, transform 0.3s;
+}
+.house[data-open] .houseSide { opacity: 1; transform: none; transition: opacity 0.8s var(--ease-out) 0.45s, transform 0.9s var(--ease-out) 0.45s; }
+.sideLabel { font-size: 13px; color: var(--bone-3); }
+.sideClock { font-family: var(--led); font-weight: 700; font-size: 40px; letter-spacing: 0.04em; margin: 8px 0 12px; font-variant-numeric: tabular-nums; }
+.sideRow { display: flex; justify-content: space-between; font-size: 14px; color: var(--bone-2); padding: 12px 0 18px; border-top: 1px solid var(--line); }
+.sideCta { width: 100%; justify-content: space-between; }
+
+@media (max-width: 960px) {
+  .bar { grid-template-columns: auto 1fr auto; gap: 12px; }
+  .links { display: none; }
+  .board { justify-self: end; width: min(42vw, 190px); }
+  .truss { display: none; }
+  .house { grid-template-columns: 1fr; align-content: end; gap: 28px; padding-top: calc(var(--nav-h) + 4vh); }
+  .houseItem { grid-template-columns: 34px 1fr; }
+  .houseMeta { display: none; }
+  .houseLabel { font-size: clamp(30px, 10vw, 64px); }
+  .houseRig { display: none; }
+}
+@media (max-width: 520px) {
+  .menuWord { display: none; }
+  .menuBtn { padding: 0 14px; }
+  .word { font-size: 18px; }
+}

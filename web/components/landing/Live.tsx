@@ -1,0 +1,45 @@
+"use client";
+import { useSummary } from "@/lib/live";
+import { fmt, secs } from "@/lib/api";
+import LiveNumber from "@/components/LiveNumber";
+import LiveClock from "@/components/LiveClock";
+
+const city = (v?: string) => v?.split(",").pop()?.trim() ?? "";
+
+export function LiveKicker() {
+  const { live, offline } = useSummary();
+  if (offline) return <>Live on CKB testnet · node resting</>;
+  return <>{live ? `Ballot ${live.id} is open · ${city(live.venue)} · CKB testnet` : "Live on CKB testnet"}</>;
+}
+export function EnterLabel() {
+  const { live } = useSummary();
+  return <>Enter Ballot {live?.id ?? ""}</>;
+}
+export function Board({ cls }: { cls: { red: string } }) {
+  const { live, stats } = useSummary();
+  return (
+    <>
+      <div><dt>Holds placed on testnet</dt><dd className="led"><LiveNumber value={stats?.locked} /></dd></div>
+      <div><dt>Seats won · paid</dt><dd className="led"><LiveNumber value={stats?.won} /></dd></div>
+      <div><dt>Next draw in</dt><dd className={`led ${cls.red}`}>{live ? <LiveClock target={live.closeAt} /> : "--:--"}</dd></div>
+      <div><dt>Refunds owed to losers</dt><dd className="led">0</dd></div>
+    </>
+  );
+}
+// proof chips: live medians from the running node, the spike's numbers until it answers
+export function ProofLock() {
+  const { stats } = useSummary();
+  return <><span className="led-n">{secs(stats?.lockP50Ms ?? 280)}</span> median time to lock an entry, live on Fiber testnet</>;
+}
+export function ProofBlock() {
+  const { last } = useSummary();
+  return last?.drawBlock ? <>Last draw seeded by CKB block <span className="led-n">#{fmt(last.drawBlock)}</span></> : <>Seeded by a CKB block named before it exists</>;
+}
+export function ProofSettle() {
+  const { stats } = useSummary();
+  return <><span className="led-n">{secs(stats?.settleMedianMs ?? 710)}</span> to settle every winner of a draw (median)</>;
+}
+export function ProofRelease() {
+  const { stats } = useSummary();
+  return <><span className="led-n">{fmt(stats?.released ?? 0)}</span> holds cancelled so far, <span className="led-n">0</span> refunds</>;
+}

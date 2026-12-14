@@ -1,0 +1,25 @@
+{
+  "name": "truce-fiber",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "nodes": "scripts/nodes.sh",
+    "keys": "tsx scripts/gen-keys.ts",
+    "configs": "python3 -I scripts/gen-configs.py",
+    "split": "tsx scripts/split-cells.ts",
+    "channels": "tsx scripts/setup-channels.ts",
+    "spike:hold": "tsx scripts/spike-hold.ts",
+    "spike:ballot": "tsx scripts/spike-ballot.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ckb-ccc/core": "^1.25.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

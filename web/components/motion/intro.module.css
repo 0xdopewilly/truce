@@ -1,0 +1,12 @@
+.intro {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px;
+  background: var(--night); clip-path: inset(0 0 0 0); transition: clip-path 1s var(--ease-in-out);
+}
+.intro[data-phase="lift"] { clip-path: inset(0 0 100% 0); }
+.mark circle { fill: #24262c; animation: lamp 0.5s var(--ease-out) both; animation-delay: calc(var(--i) * 140ms + 120ms); }
+.mark circle:nth-child(5) { animation-name: lamp-red; }
+@keyframes lamp { to { fill: var(--bone); } }
+@keyframes lamp-red { 60% { fill: var(--bone); } to { fill: var(--vermillion); } }
+.count { font-family: var(--led); font-weight: 700; font-size: clamp(40px, 7vw, 84px); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--bone); }
+.cap { font-size: 14px; color: var(--bone-3); letter-spacing: 0.02em; }
+.intro[data-phase="lift"] > * { transform: translateY(-30px); opacity: 0; transition: transform 0.8s var(--ease-in-out), opacity 0.5s; }

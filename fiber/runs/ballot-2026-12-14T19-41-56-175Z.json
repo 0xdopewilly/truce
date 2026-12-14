@@ -1,0 +1,466 @@
+{
+  "runId": "ballot-2026-12-14T19-41-56-175Z",
+  "pinned": true,
+  "N": 250,
+  "K": 84,
+  "amountCkb": 10,
+  "conc": 40,
+  "finalExpiryDeltaMs": 14400000,
+  "issueMs": 235,
+  "sendAllMs": 1401,
+  "lockAllMs": 4726,
+  "locked": 250,
+  "sendErrors": 0,
+  "lockFailures": 0,
+  "lockLatencyMs": {
+    "p50": 4141,
+    "p95": 4612
+  },
+  "settleCallsMs": 576,
+  "settleAllMs": 5801,
+  "winners": 84,
+  "winnerFailures": 0,
+  "cancelCallsMs": 1587,
+  "releaseAllMs": 9500,
+  "losers": 166,
+  "loserAnomalies": 0,
+  "rpc": {
+    "calls": 4496,
+    "http429": 0,
+    "retries": 0,
+    "errors": 0
+  },
+  "heldSnapshot": [
+    "hub<->0261ca80 83 TLCs (offered 0 / received 830.83 CKB)",
+    "hub<->034a099f 83 TLCs (offered 0 / received 830.83 CKB)",
+    "hub<->02591e2f 84 TLCs (offered 0 / received 840.84 CKB)",
+    "hub<->03a2eb60 125 TLCs (offered 1250 / received 0 CKB)",
+    "hub<->03a2eb60 125 TLCs (offered 1250 / received 0 CKB)",
+    "fan1<->031a62c0 84 TLCs (offered 840.84 / received 0 CKB)",
+    "fan2<->031a62c0 83 TLCs (offered 830.83 / received 0 CKB)",
+    "fan3<->031a62c0 83 TLCs (offered 830.83 / received 0 CKB)"
+  ],
+  "drawSeed": "b6ac126113ba0e4f391d27eec074e114145daf906f484abd7dd721ff416cd4db",
+  "winnersList": [
+    {
+      "i": 62,
+      "fan": "fan3",
+      "payment_hash": "0x9dbbff0235f7b7c3abd93a6f64219046057efea045a31bafe783548f96063046"
+    },
+    {
+      "i": 114,
+      "fan": "fan1",
+      "payment_hash": "0xd2852d8df3d33e30b43bbf66f6d899a5ecaf17373a58ad09779785e553da5285"
+    },
+    {
+      "i": 21,
+      "fan": "fan1",
+      "payment_hash": "0x9a05da37a5bc62fcbf6ccd61befe83b135a27584f1a501ce7448e17e77c856d1"
+    },
+    {
+      "i": 180,
+      "fan": "fan1",
+      "payment_hash": "0x558a5c439393213e5b0a9ec1797a490607f04654a5c2f9ab196012ba1cb46a1d"
+    },
+    {
+      "i": 79,
+      "fan": "fan2",
+      "payment_hash": "0xfe11c412978e7acc804c2279a051a0c80b4896baea9a0b70deb9b8a933b7e48e"
+    },
+    {
+      "i": 71,
+      "fan": "fan3",
+      "payment_hash": "0x5046b5dabac0158cf6ef3d4aee9b6a9b06923a9d5c5159585bf0188b777eebbc"
+    },
+    {
+      "i": 164,
+      "fan": "fan3",
+      "payment_hash": "0x228939c315fe486f9d2bee89b81ff4cec185429d74db10b08aa2d1d7764702d8"
+    },
+    {
+      "i": 159,
+      "fan": "fan1",
+      "payment_hash": "0x975bb9dc8f8d2e89cd50d5c61fe165656eefc46487d364bb4a6a55fc6fc6bbd1"
+    },
+    {
+      "i": 37,
+      "fan": "fan2",
+      "payment_hash": "0x7851c3f37004434967e99d9e34b9f60568374917c82c3e335aeab23c2d9d9d11"
+    },
+    {
+      "i": 1,
+      "fan": "fan2",
+      "payment_hash": "0xf8b010cf5a7e16f15899265330594038be4eed2814f62cf34e1b79c63acdc26c"
+    },
+    {
+      "i": 209,
+      "fan": "fan3",
+      "payment_hash": "0x80642c62be36c870cacf90cc622342fd42586a69c9e64cb9124508ea43440a4e"
+    },
+    {
+      "i": 4,
+      "fan": "fan2",
+      "payment_hash": "0x41c3640a76c8fccd4588b9c22b5c931d91ca23b4551d07dac97ec1aba4f25581"
+    },
+    {
+      "i": 185,
+      "fan": "fan3",
+      "payment_hash": "0xbb73126a02032851d0f6df508a300bc816745ddea4caa22153bf36b27a0df4b5"
+    },
+    {
+      "i": 212,
+      "fan": "fan3",
+      "payment_hash": "0xb15050af453c2243ad4dec01f4e670918c0892f9c6a87288d289f8ff816d8cdc"
+    },
+    {
+      "i": 166,
+      "fan": "fan2",
+      "payment_hash": "0xe3c783d0134ff173f9854ba04134b9607e8101fd3af067236477baf05ccddcbc"
+    },
+    {
+      "i": 78,
+      "fan": "fan1",
+      "payment_hash": "0xb63c477c6a7f86c8e32aafda84db1cac6c32660a47ac2efab4f7e5e3d51342c0"
+    },
+    {
+      "i": 60,
+      "fan": "fan1",
+      "payment_hash": "0x25c6ee02f21b67cf9ad6db1a1f3e9f0e7aa3fb905b3f7392c256bf423bb5addf"
+    },
+    {
+      "i": 57,
+      "fan": "fan1",
+      "payment_hash": "0x11c3ebd68d9ccdfb561a7f6cba2a366758442368c90f1c690347488700adc79b"
+    },
+    {
+      "i": 188,
+      "fan": "fan3",
+      "payment_hash": "0x6ff86e522fa37801b8ea954eef5499f11f31584ed59ca125b825f9baeaa12cb3"
+    },
+    {
+      "i": 95,
+      "fan": "fan3",
+      "payment_hash": "0xc5e1112e9a69fc6b42219e4bb6cde9bc44b0e0d9401feb5ee916b29f4d49cde8"
+    },
+    {
+      "i": 113,
+      "fan": "fan3",
+      "payment_hash": "0xb0e9e9e9b5b6f21d0ff6637945f98fbc46c586ec4fc928845e7fcbd29413f10e"
+    },
+    {
+      "i": 179,
+      "fan": "fan3",
+      "payment_hash": "0xeb2035fe87e583e65d7440175d8f5714c4aea58b3fb1a296fc322189844420ec"
+    },
+    {
+      "i": 168,
+      "fan": "fan1",
+      "payment_hash": "0x8e68c9be66725e60b0a4c409fbc0b35b340160bb4a1a2091de7f7e0dede1b67e"
+    },
+    {
+      "i": 119,
+      "fan": "fan3",
+      "payment_hash": "0xb9093cd5ed0a20b1895a0bcc990467c5da36081a0623d4459d0b3841918e41b3"
+    },
+    {
+      "i": 7,
+      "fan": "fan2",
+      "payment_hash": "0xfefaeb67c8bc9056b46ea4fcfe1d1289e28a05d5aec595ba9cbf2dab886d1075"
+    },
+    {
+      "i": 34,
+      "fan": "fan2",
+      "payment_hash": "0x7ab4faf6d98a0a25ca99550539b1a2e46a0c84ce9db667e2bfe2eb143593598f"
+    },
+    {
+      "i": 202,
+      "fan": "fan2",
+      "payment_hash": "0x3587053b078f83af656dbc3b66cbcfb48b5a93e08f4e0fdd23a78eb3cf8b75bf"
+    },
+    {
+      "i": 207,
+      "fan": "fan1",
+      "payment_hash": "0x1c72bae49a163bdba20d8fe68a9545e51ab1fe8105c1f264253f99fb32b08d7d"
+    },
+    {
+      "i": 245,
+      "fan": "fan3",
+      "payment_hash": "0x946bc01d79bac9e16c2f7f2934f0f2f83585da90bb0296aa1aec712b155728d3"
+    },
+    {
+      "i": 219,
+      "fan": "fan1",
+      "payment_hash": "0x92df5e9533c0a22c4371318427fe3af640e8b9060f2081750a68c2142269df8e"
+    },
+    {
+      "i": 139,
+      "fan": "fan2",
+      "payment_hash": "0x9f473fff95d9351d6ddfce584e71496889d7f10a210074430c2cec7af004f0ca"
+    },
+    {
+      "i": 124,
+      "fan": "fan2",
+      "payment_hash": "0x307ef0d23bad177c7e17d0c70978cb33ee344f6179225f11d82e1a77b5481e02"
+    },
+    {
+      "i": 30,
+      "fan": "fan1",
+      "payment_hash": "0x6b8e911e943a1d579bc82817ab15890ded72f80af7eb16b6fffee23644c3e444"
+    },
+    {
+      "i": 226,
+      "fan": "fan2",
+      "payment_hash": "0x01827b5056b111de5159593697c4ecf0aa8859b51a290be4319b002d34b84119"
+    },
+    {
+      "i": 243,
+      "fan": "fan1",
+      "payment_hash": "0xcae4b8daa45604ca29d4d2f8fab7d4170e149a1aa92a15f4d728c9b568afb255"
+    },
+    {
+      "i": 96,
+      "fan": "fan1",
+      "payment_hash": "0xc8a6ccb5289b3ea2dcdefca5336a46fe015a914073da62dec91755b437112986"
+    },
+    {
+      "i": 239,
+      "fan": "fan3",
+      "payment_hash": "0xdba671f134cf221528135825a21bb048865dfe94ea0318eca0413ac1237a400e"
+    },
+    {
+      "i": 84,
+      "fan": "fan1",
+      "payment_hash": "0x2a6ee2d9063ae60920adefaf7c3dd52afd2637fe74fc801c0ef8e138f78d758c"
+    },
+    {
+      "i": 222,
+      "fan": "fan1",
+      "payment_hash": "0x8e39ac149e6616ef65693a3b3397e5e264070af16191af7b58703dbf7c3943e9"
+    },
+    {
+      "i": 140,
+      "fan": "fan3",
+      "payment_hash": "0x131cea732ccdaa846e407fc57255e7dd0aa9fe21dd1b22002545f5da12bad762"
+    },
+    {
+      "i": 76,
+      "fan": "fan2",
+      "payment_hash": "0xa735315b58c26b6e203881529a154bdcbac31bb1c908da8602e867baea8989a6"
+    },
+    {
+      "i": 152,
+      "fan": "fan3",
+      "payment_hash": "0x7fb781c095b531f818829f4944d79b9f742908c224eaed6b6bf8d8eee661e4ea"
+    },
+    {
+      "i": 173,
+      "fan": "fan3",
+      "payment_hash": "0x7bd1d93ca9115bb7dac7dc720ed58344b62fbb861e1d65f4088b9cad47bebd15"
+    },
+    {
+      "i": 120,
+      "fan": "fan1",
+      "payment_hash": "0x34711436e9045066c669fca8345aaabd7a40a4aba1409d12d30d3fd51571ec2e"
+    },
+    {
+      "i": 240,
+      "fan": "fan1",
+      "payment_hash": "0xbd78f58fb740c317f1295a989fe416676baefb5a0a4838e7bc1ccc74e10db489"
+    },
+    {
+      "i": 141,
+      "fan": "fan1",
+      "payment_hash": "0x044eaaea764e6cf7d59dce67838c026022bc8a18101d46eba1f1b48c150942b1"
+    },
+    {
+      "i": 189,
+      "fan": "fan1",
+      "payment_hash": "0x8f1c57a01c480d7df136e55b8d2b4a561681d51d0d42280aef2a3b3cb1770b27"
+    },
+    {
+      "i": 230,
+      "fan": "fan3",
+      "payment_hash": "0x0572a4566381f431a973456d9505192f8e50eae9a162ee2f82699d1ddd10cbbc"
+    },
+    {
+      "i": 151,
+      "fan": "fan2",
+      "payment_hash": "0x9cecafdf0e07eacb7008c01fca821f29dc0824f239a772c44e1f8403f8d90a72"
+    },
+    {
+      "i": 29,
+      "fan": "fan3",
+      "payment_hash": "0x3911658a1f54d91fde51d6d2aba4ff97e414b90c3179ae9b0eaad34fce54a76c"
+    },
+    {
+      "i": 32,
+      "fan": "fan3",
+      "payment_hash": "0x83feecc434bbc5b7cc9447c75c8c44fac9e81356d4341ea80000d9147b44fea3"
+    },
+    {
+      "i": 181,
+      "fan": "fan2",
+      "payment_hash": "0x6b01777206782b35c524294e47b8907bf057fdbbba091e66128f9e16046af754"
+    },
+    {
+      "i": 246,
+      "fan": "fan1",
+      "payment_hash": "0x8e78b0c4c8f4e94b9b0c752a7c292dd8627a873098879dbf2aecbd2548f73618"
+    },
+    {
+      "i": 208,
+      "fan": "fan2",
+      "payment_hash": "0x4fe25effbfd1a9b0979885cfab33ac850366a8d5eeceb0a13d4436cae2fccf48"
+    },
+    {
+      "i": 27,
+      "fan": "fan1",
+      "payment_hash": "0x53ab9008d9b9e2490b8c7b49618dfe4d0b9f9556b60ab63b97f45debedb2728f"
+    },
+    {
+      "i": 210,
+      "fan": "fan1",
+      "payment_hash": "0xe48280934cd3944dbed1d8400699d982c21aa5d8ec03fca465c20957d4a4bbb4"
+    },
+    {
+      "i": 2,
+      "fan": "fan3",
+      "payment_hash": "0xcfc1c2aa87e40644caddcb953bed4cf2466027fbeb18797659c8f6edf276209a"
+    },
+    {
+      "i": 234,
+      "fan": "fan1",
+      "payment_hash": "0xdcbd8f2da88bd3f7c0c0c08a0a662652ef175c93982f15e0765ee5eeb4a54ede"
+    },
+    {
+      "i": 233,
+      "fan": "fan3",
+      "payment_hash": "0xa5d97165d2f73060b2746b2db233178766de6e44f06bc2c662fbceff92e8467b"
+    },
+    {
+      "i": 236,
+      "fan": "fan3",
+      "payment_hash": "0xbfee8eed393ee33fb6385c9cca350fb9f0bbbbe867fb34c3beca6f5dd9af2a9c"
+    },
+    {
+      "i": 12,
+      "fan": "fan1",
+      "payment_hash": "0x4d9ffe057f968043620c9253c4504432bf36c9040bf9f350575c3d048b70cf6c"
+    },
+    {
+      "i": 145,
+      "fan": "fan2",
+      "payment_hash": "0x1bfc3b436b13fc324051859dd876aeacf05441c5cad2350bcc550c68d091c5ce"
+    },
+    {
+      "i": 68,
+      "fan": "fan3",
+      "payment_hash": "0x544a67f4f4e7f61dc570230a88ea6c9da8819f149afbd8eaafc6e210709a2072"
+    },
+    {
+      "i": 111,
+      "fan": "fan1",
+      "payment_hash": "0xff558cf4c16950ff8e0390ec8e13fb46eb6f3c086bb65d5622a2d1bb6fff1a82"
+    },
+    {
+      "i": 227,
+      "fan": "fan3",
+      "payment_hash": "0x73e13cc5512c7ff824bef3f783642b675146ac413c0dade7cc662de7d3dea0da"
+    },
+    {
+      "i": 42,
+      "fan": "fan1",
+      "payment_hash": "0xf5d4a8aaa00bf202bd05e448812ead76cadf61c9a6ff0361bb7d2086a8419bb2"
+    },
+    {
+      "i": 231,
+      "fan": "fan1",
+      "payment_hash": "0xe1731d11cfefa4f679d7b5b9df6c1017e65dca0814d458edc5eaab209a4f04a3"
+    },
+    {
+      "i": 158,
+      "fan": "fan3",
+      "payment_hash": "0xdd20a3bc0030345c006b57f397a4d8783643bba84a99baa66da144bb04cf8f20"
+    },
+    {
+      "i": 38,
+      "fan": "fan3",
+      "payment_hash": "0x9538aa29c805bf02715739cc74306bd421d1a5c4795f3af37836de1d6b5b5ad9"
+    },
+    {
+      "i": 94,
+      "fan": "fan2",
+      "payment_hash": "0x28150a47a096c1da07b0555c9be6a3eee1d4adb3910b2082a140203c63dc759a"
+    },
+    {
+      "i": 92,
+      "fan": "fan3",
+      "payment_hash": "0x8dc2a9d8f81b349270246f028ab55a77977e13505b93b8ffc2064e1c44424158"
+    },
+    {
+      "i": 191,
+      "fan": "fan3",
+      "payment_hash": "0xde514326c8ecf97ce052fa9c81322ebb2f6fb92fe14f26413bf6a7bc10348f0e"
+    },
+    {
+      "i": 130,
+      "fan": "fan2",
+      "payment_hash": "0x0b01fb66baf4711162349efefdcdb1378e580014896913c4215b88e2aeb6979c"
+    },
+    {
+      "i": 86,
+      "fan": "fan3",
+      "payment_hash": "0x607a238bd24ebea4018227fcbfe3b0c609db001202bcf2817327667ea1e85162"
+    },
+    {
+      "i": 117,
+      "fan": "fan1",
+      "payment_hash": "0x775fb87af8fbb1de9de86de5c95e96d8d72a778e2a4af32b48660d857eafbd96"
+    },
+    {
+      "i": 171,
+      "fan": "fan1",
+      "payment_hash": "0x8356a75577e062fd4f4080fed691952e0d0076a35c6af5200a3beb7712cec2ba"
+    },
+    {
+      "i": 91,
+      "fan": "fan2",
+      "payment_hash": "0xf664aba8e9252326cb10c5a5deef055c4dcf20d03c373ee829e0ff1677c98190"
+    },
+    {
+      "i": 16,
+      "fan": "fan2",
+      "payment_hash": "0xae06636703de6c1f40e24b1702f49d98c8c1dbf658063e2ecf0e3ac443d7fe52"
+    },
+    {
+      "i": 98,
+      "fan": "fan3",
+      "payment_hash": "0x3673eb665d501c3e88fa3351d96cbb859b027c43294731a60139f3eb0b9c982f"
+    },
+    {
+      "i": 148,
+      "fan": "fan2",
+      "payment_hash": "0xf2f5f8e4260a1236730b416bfd63f8978b07eceb481ac1f890283abe16cec753"
+    },
+    {
+      "i": 63,
+      "fan": "fan1",
+      "payment_hash": "0x7ca2b025f8798ced2550a2715846fba46687082d12aa2ef07848c0b1fa34fe9c"
+    },
+    {
+      "i": 64,
+      "fan": "fan2",
+      "payment_hash": "0x515f859bcbcc91acf8b8604e0c12111121ea2a7f072ff39d03abe770f302ea32"
+    },
+    {
+      "i": 122,
+      "fan": "fan3",
+      "payment_hash": "0x5dfca919524b789b7e914a8042de84be8e4a5b65c85f18208af6b54fb95e946d"
+    },
+    {
+      "i": 228,
+      "fan": "fan1",
+      "payment_hash": "0xedb1a5acf220bf0548a335f602113899de6d7111c4b67cc1b4e482a7cdf8c227"
+    }
+  ]
+}

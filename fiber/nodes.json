@@ -1,0 +1,37 @@
+[
+  {
+    "name": "organizer",
+    "rpc": 8327,
+    "p2p": 8328,
+    "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqgakla42w5cy0u3urvh84awdrfd9xg8n7g9kmsnc",
+    "lockArgs": "0x1db7fb553a9823f91e0d973d7ae68d2d299079f9"
+  },
+  {
+    "name": "hub",
+    "rpc": 8337,
+    "p2p": 8338,
+    "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdvhu3gk7f50c00ep6jkx6v99vzw2klvhqljjgn5",
+    "lockArgs": "0xacbf228b79347e1efc8752b1b4c2958272adf65c"
+  },
+  {
+    "name": "fan1",
+    "rpc": 8347,
+    "p2p": 8348,
+    "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqfjjtkl45swmsgg6pjjs6k9ezfkylj6ykqjqfvqh",
+    "lockArgs": "0x3292edfad20edc108d065286ac5c893627e5a258"
+  },
+  {
+    "name": "fan2",
+    "rpc": 8357,
+    "p2p": 8358,
+    "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqfgmw454tmlhczfkrxz549csfzy6wh84wg05k069",
+    "lockArgs": "0x28dbab4aaf7fbe049b0cc2a54b882444d3ae7ab9"
+  },
+  {
+    "name": "fan3",
+    "rpc": 8367,
+    "p2p": 8368,
+    "address": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqdnrzmytx7lptxnzk6uttkyyyr00n356qgn8gnx6",
+    "lockArgs": "0xb318b6459bdf0acd315b5c5aec42106f7ce34d01"
+  }
+]

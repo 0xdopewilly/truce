@@ -1,0 +1,117 @@
+@font-face { font-family: "Sporting"; src: url("/fonts/sporting-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Sporting"; src: url("/fonts/sporting-regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Ronzino"; src: url("/fonts/ronzino-regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Ronzino"; src: url("/fonts/ronzino-medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Ronzino"; src: url("/fonts/ronzino-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Array"; src: url("/fonts/array-boldwide.woff2") format("woff2"); font-weight: 700; font-stretch: 125%; font-display: swap; }
+@font-face { font-family: "ArrayN"; src: url("/fonts/array-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "ArrayN"; src: url("/fonts/array-semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --night: #06070a;
+  --night-2: #0c0e13;
+  --night-3: #14171e;
+  --bone: #f2efe9;
+  --bone-2: #d9d5cd;
+  --bone-3: #a7a39b;
+  --bone-4: #6f6c66;
+  --line: rgba(242, 239, 233, 0.12);
+  --line-2: rgba(242, 239, 233, 0.22);
+  --vermillion: #ff4a1c;
+  --vermillion-ink: #ff6a42;
+
+  --display: "Sporting", "Ronzino", system-ui, sans-serif;
+  --text: "Ronzino", system-ui, sans-serif;
+  --led: "Array", "ArrayN", ui-monospace, monospace;
+  --led-n: "ArrayN", ui-monospace, monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --pad: clamp(20px, 3.4vw, 48px);
+  --nav-h: 76px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--night); -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+body {
+  margin: 0;
+  color: var(--bone);
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: var(--vermillion); color: var(--night); }
+:focus-visible { outline: 2px solid var(--vermillion); outline-offset: 3px; border-radius: 6px; }
+
+.display { font-family: var(--display); font-weight: 700; letter-spacing: -0.012em; line-height: 0.98; }
+.led { font-family: var(--led); font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.led-n { font-family: var(--led-n); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* the stadium canvas lives behind every page and keeps running through view transitions */
+.stage-canvas { position: fixed; inset: 0; width: 100vw; height: 100lvh; display: block; z-index: 0; view-transition-name: stage; }
+::view-transition-old(stage) { display: none; }
+::view-transition-new(stage) { animation: none; }
+main, .page { position: relative; z-index: 1; }
+
+/* buttons */
+.btn {
+  position: relative; display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px;
+  border-radius: 999px; font-weight: 500; font-size: 17px; white-space: nowrap; isolation: isolate; overflow: hidden;
+  transition: transform 0.5s var(--ease-out), color 0.35s var(--ease-out), border-color 0.35s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-light { background: var(--bone); color: var(--night); }
+.btn-light::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--vermillion);
+  clip-path: circle(0% at var(--mx, 50%) var(--my, 50%)); transition: clip-path 0.6s var(--ease-out);
+}
+.btn-light:hover::before { clip-path: circle(150% at var(--mx, 50%) var(--my, 50%)); }
+.btn-ghost { border: 1px solid var(--line-2); color: var(--bone); }
+.btn-ghost:hover { border-color: var(--bone); }
+.btn .arrow { display: inline-block; transition: transform 0.5s var(--ease-out); }
+.btn:hover .arrow { transform: translateX(4px); }
+
+/* page-level view transitions: content lifts out, the new page rises under the camera move */
+::view-transition-old(root) { animation: 420ms var(--ease-in-out) both page-out; }
+::view-transition-new(root) { animation: 720ms var(--ease-out) 180ms both page-in; }
+@keyframes page-out { to { opacity: 0; transform: translateY(-24px) scale(0.985); } }
+@keyframes page-in { from { opacity: 0; clip-path: inset(18% 0 0 0); transform: translateY(40px); } to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* reveals: a headline is lit by a band of light sweeping across it, the way the beam crosses the crowd */
+[data-reveal="light"] {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 42%, rgba(0, 0, 0, 0.1) 58%, rgba(0, 0, 0, 0.1) 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 42%, rgba(0, 0, 0, 0.1) 58%, rgba(0, 0, 0, 0.1) 100%);
+  -webkit-mask-size: 260% 100%; mask-size: 260% 100%;
+  -webkit-mask-position: 100% 0; mask-position: 100% 0;
+}
+[data-reveal="light"].is-lit { animation: sweep 1.5s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+@keyframes sweep { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+[data-reveal="rise"] { opacity: 0; transform: translateY(28px); }
+[data-reveal="rise"].is-lit { opacity: 1; transform: none; transition: opacity 0.9s var(--ease-out) var(--d, 0ms), transform 1.1s var(--ease-out) var(--d, 0ms); }
+[data-reveal="line"] { transform: scaleX(0); transform-origin: 0 50%; }
+[data-reveal="line"].is-lit { transform: none; transition: transform 1.4s var(--ease-out) var(--d, 0ms); }
+.stage-canvas { opacity: 0; transition: opacity 1.4s ease 0.2s; }
+.stage-canvas.is-on { opacity: 1; }
+
+/* while the house menu is open the page steps back and only the stadium stays */
+main { transition: opacity 0.6s var(--ease-out), transform 0.8s var(--ease-out); }
+html[data-menu] main { opacity: 0; transform: scale(0.985); pointer-events: none; }
+
+/* Sporting's ampersand is a flourish; in names we set it in the text face */
+.amp { font-family: var(--text); font-weight: 500; font-size: 0.86em; letter-spacing: 0; }
