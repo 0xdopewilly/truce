@@ -20,6 +20,8 @@ const API = (process.env.TRUCE_API ?? "").replace(/\/$/, "");
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // quick tunnels buffer server-sent events, so behind one the pages poll instead
+  env: { NEXT_PUBLIC_TRUCE_STREAM: /trycloudflare\.com/.test(API) ? "off" : "on" },
   async rewrites() {
     return API ? [{ source: "/api/:path*", destination: `${API}/api/:path*` }] : [];
   },

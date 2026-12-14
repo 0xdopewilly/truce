@@ -33,6 +33,9 @@ export async function api<T>(path: string, init?: RequestInit & { key?: string; 
   return body as T;
 }
 
+// the hosted site reaches the node through a quick tunnel that buffers event streams, so there it just polls
+const STREAM = process.env.NEXT_PUBLIC_TRUCE_STREAM !== "off";
+
 /** Polls a resource and refetches at once whenever the ballot's event stream says something changed. */
 export function useLive<T>(path: string | null, opts: { every?: number; stream?: string | null; onEvent?: (e: Event) => void } = {}) {
   const [data, setData] = useState<T | null>(null);
@@ -52,7 +55,7 @@ export function useLive<T>(path: string | null, opts: { every?: number; stream?:
     return () => clearInterval(t);
   }, [path, load, opts.every]);
   useEffect(() => {
-    if (!opts.stream || typeof EventSource === "undefined") return;
+    if (!opts.stream || !STREAM || typeof EventSource === "undefined") return;
     const es = new EventSource(`/api${opts.stream}`);
     let pending: number | null = null;
     es.onmessage = (m) => {
@@ -80,5 +83,5 @@ export const organiser = {
 };
 
 export const fmt = (n: number) => n.toLocaleString("en-US");
-export const secs = (ms: number | null | undefined) => (ms == null ? "—" : ms < 1000 ? `${(ms / 1000).toFixed(2)} s` : `${(ms / 1000).toFixed(1)} s`);
+export const secs = (ms: number | null | undefined) => (ms == null ? "—" : ms < 1000 ? `${(ms / 1000).toFixed(2)}\u00a0s` : `${(ms / 1000).toFixed(1)}\u00a0s`);
 export const short = (h: string | null | undefined, n = 6) => (h ? `${h.slice(0, 2 + n)}…${h.slice(-n)}` : "—");

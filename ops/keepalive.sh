@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Keeps the hosted Truce demo up: five Fiber nodes + CKB proxy, the Truce API, and a Cloudflare
+# quick tunnel to it. Quick tunnel URLs change when the tunnel restarts, so when that happens this
+# re-points the Vercel site (TRUCE_API) and redeploys it. Safe to run any time; cron runs it every 2 min.
+#   ops/keepalive.sh          check and repair
+#   ops/keepalive.sh status   print what is up
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RUN="$ROOT/ops/run"; mkdir -p "$RUN"
+export PATH="$HOME/.local/opt/node/bin:$HOME/.local/share/pnpm/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+SITE="${TRUCE_SITE:-https://truce-ballot.vercel.app}"
+API_LOCAL="http://127.0.0.1:8740"
+# the lock fd is closed (9>&-) for every service started below, or they would hold it forever
+exec 9>"$RUN/lock"; flock -n 9 || exit 0
+
+log() { echo "$(date -u +%FT%TZ) $*" >>"$RUN/keepalive.log"; }
+ok() { curl -sf -m "${2:-8}" -o /dev/null "$1/api/health"; }
+alive() { [[ -f "$RUN/$1.pid" ]] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; }
+# each service runs in its own session, so stopping it takes its whole process group
+stop() { alive "$1" && kill -- "-$(cat "$RUN/$1.pid")" 2>/dev/null; rm -f "$RUN/$1.pid"; }
+strikes() { local f="$RUN/$1.strikes" n; n=$(( $(cat "$f" 2>/dev/null || echo 0) + 1 )); echo "$n" >"$f"; echo "$n"; }
+clear_strikes() { rm -f "$RUN/$1.strikes"; }
+
+if [[ "${1:-}" == "status" ]]; then
+  "$ROOT/fiber/scripts/nodes.sh" status
+  alive api && echo "api        up  pid $(cat "$RUN/api.pid")" || echo "api        not started by keepalive"
+  ok "$API_LOCAL" 4 && echo "api health ok" || echo "api health FAIL"
+  alive tunnel && echo "tunnel     up  pid $(cat "$RUN/tunnel.pid")  $(cat "$RUN/tunnel.url" 2>/dev/null)" || echo "tunnel     down"
+  echo "deployed   $(cat "$RUN/deployed.url" 2>/dev/null || echo none)"
+  ok "$SITE" 15 && echo "site api   ok" || echo "site api   FAIL"
+  exit 0
+fi
+
+# 1. Fiber nodes and the CKB proxy (nodes.sh skips the ones already running)
+"$ROOT/fiber/scripts/nodes.sh" start >>"$RUN/nodes.log" 2>&1 9>&- || log "nodes.sh start failed"
+
+# 2. API: restart after two failed checks in a row
+if ok "$API_LOCAL" 6; then clear_strikes api
+elif [[ $(strikes api) -ge 2 ]] || ! ss -ltn | grep -q ':8740 '; then
+  log "api down, (re)starting"; stop api
+  ( cd "$ROOT/server" || exit 1; ROLL_MS="${ROLL_MS:-180000}" setsid nohup node_modules/.bin/tsx src/server.ts >>"$RUN/api.log" 2>&1 9>&- & echo $! >"$RUN/api.pid" )
+  for _ in $(seq 1 40); do ok "$API_LOCAL" 2 && break; sleep 1; done
+  clear_strikes api
+fi
+
+# 3. Tunnel: restart if the process died or its URL failed three checks in a row
+url="$(cat "$RUN/tunnel.url" 2>/dev/null || true)"
+if alive tunnel && [[ -n "$url" ]] && ok "$url" 12; then clear_strikes tunnel
+elif ! alive tunnel || [[ -z "$url" ]] || [[ $(strikes tunnel) -ge 3 ]]; then
+  log "tunnel down, (re)starting"; stop tunnel; : >"$RUN/tunnel.log"
+  setsid nohup cloudflared tunnel --no-autoupdate --url "$API_LOCAL" >>"$RUN/tunnel.log" 2>&1 9>&- & echo $! >"$RUN/tunnel.pid"
+  url=""
+  for _ in $(seq 1 30); do url="$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$RUN/tunnel.log" | head -1)"; [[ -n "$url" ]] && break; sleep 1; done
+  if [[ -z "$url" ]]; then log "tunnel gave no URL"; exit 1; fi
+  for _ in $(seq 1 60); do ok "$url" 5 && break; sleep 2; done
+  echo "$url" >"$RUN/tunnel.url"; clear_strikes tunnel; log "tunnel up at $url"
+fi
+
+# 4. Site: redeploy whenever it points somewhere other than the live tunnel
+url="$(cat "$RUN/tunnel.url" 2>/dev/null || true)"
+if [[ -n "$url" && "$url" != "$(cat "$RUN/deployed.url" 2>/dev/null)" ]] && ok "$url" 12; then
+  log "re-pointing $SITE at $url"
+  cd "$ROOT/web" || exit 1
+  vercel env rm TRUCE_API production --yes >>"$RUN/deploy.log" 2>&1
+  if printf '%s' "$url" | vercel env add TRUCE_API production >>"$RUN/deploy.log" 2>&1 && vercel --prod --yes >>"$RUN/deploy.log" 2>&1; then
+    echo "$url" >"$RUN/deployed.url"; log "deployed"
+  else
+    log "deploy failed (see deploy.log)"
+  fi
+fi

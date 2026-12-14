@@ -29,7 +29,7 @@ export function Board({ cls }: { cls: { red: string } }) {
 // proof chips: live medians from the running node, the spike's numbers until it answers
 export function ProofLock() {
   const { stats } = useSummary();
-  return <><span className="led-n">{secs(stats?.lockP50Ms ?? 280)}</span> median time to lock an entry, live on Fiber testnet</>;
+  return <><span className="led-n">{secs(stats?.lockP50Ms)}</span> median time to lock an entry, live on Fiber testnet</>;
 }
 export function ProofBlock() {
   const { last } = useSummary();
@@ -37,9 +37,9 @@ export function ProofBlock() {
 }
 export function ProofSettle() {
   const { stats } = useSummary();
-  return <><span className="led-n">{secs(stats?.settleMedianMs ?? 710)}</span> to settle every winner of a draw (median)</>;
+  return <><span className="led-n">{secs(stats?.settleMedianMs)}</span> to settle every winner of a draw (median)</>;
 }
 export function ProofRelease() {
   const { stats } = useSummary();
-  return <><span className="led-n">{fmt(stats?.released ?? 0)}</span> holds cancelled so far, <span className="led-n">0</span> refunds</>;
+  return <><span className="led-n">{fmt(stats?.released ?? 0)}</span> holds cancelled so far, <span className="led-n">{stats ? fmt(stats.refundsOwed) : "—"}</span> refunds</>;
 }

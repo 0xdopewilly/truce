@@ -46,7 +46,7 @@ export default function Desk({ id }: { id: string }) {
               <div><dt>Seats</dt><dd className="led">{fmt(b.seats)}</dd></div>
               <div>
                 <dt>{phase === "open" ? "Auto-close in" : phase === "draw" ? "Draw block" : "Paid in"}</dt>
-                <dd className="led">{phase === "open" ? <LiveClock target={b.closeAt} /> : phase === "draw" ? (b.drawBlock ? `${String(b.drawBlock).slice(-4)}` : "····") : secs(b.settleMs).replace(" ", "")}</dd>
+                <dd className="led">{phase === "open" ? <LiveClock target={b.closeAt} /> : phase === "draw" ? (b.drawBlock ? `${String(b.drawBlock).slice(-4)}` : "····") : secs(b.settleMs).replace("\u00a0", "")}</dd>
               </div>
             </dl>
             <div className={s.lights} aria-label={`${entries.length} entries`}>

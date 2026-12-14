@@ -56,7 +56,9 @@ function stats() {
 // ---------------------------------------------------------------- tiny router
 const hits = new Map<string, number[]>();
 function limit(req: IncomingMessage, key: string, max: number, windowMs: number) {
-  const ip = (req.headers["cf-connecting-ip"] as string) ?? (req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.socket.remoteAddress ?? "?";
+  // hosted path is browser -> Vercel -> tunnel -> here, so the visitor is the first x-forwarded-for hop
+  const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || (req.headers["cf-connecting-ip"] as string) || req.socket.remoteAddress || "?";
+  if (process.env.TRUCE_DEBUG_IP) console.log(`ip ${key}: xff=${req.headers["x-forwarded-for"]} cf=${req.headers["cf-connecting-ip"]} -> ${ip}`);
   const k = `${key}:${ip}`, t = Date.now();
   const list = (hits.get(k) ?? []).filter((x) => t - x < windowMs);
   if (list.length >= max) throw new HttpError(429, "Slow down a little and try again.");

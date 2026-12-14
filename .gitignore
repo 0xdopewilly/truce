@@ -7,3 +7,4 @@ server/data/
 *.log
 *.tsbuildinfo
 next-env.d.ts
+ops/run/
