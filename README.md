@@ -36,22 +36,47 @@ Built on Fiber Network hold invoices, with every draw checkable on CKB.
 
 ## The problem
 
-When a big show goes on sale, everyone hits the site at the same second. Taylor Swift's Eras Tour presale
-drew **3.5 billion system requests, four times Ticketmaster's previous record**, and the general sale was
-cancelled ([Ticketmaster](https://business.ticketmaster.com/press-release/taylor-swift-the-eras-tour-onsale-explained/)).
-The fastest connection or the best bot wins, and real fans pay resale prices.
+Big sales have a race problem, and the usual fix for it has a money problem.
 
-Many sellers have switched to **ballots**: you apply, a draw picks the winners, and the winners buy. The FIFA
-World Cup 2026 draw received **over 500 million ticket requests**
+**The race.** When a big show goes on sale, everyone hits the site in the same second.
+**964,439 people** queued online for one BTS date in Jakarta
+([CNN Indonesia](https://www.cnnindonesia.com/hiburan/20260619120156-227-1370787/war-tiket-konser-bts-jakarta-day-3-antrean-tembus-960-ribu)),
+and Taylor Swift's Eras Tour presale drew **3.5 billion system requests**
+([Ticketmaster](https://business.ticketmaster.com/press-release/taylor-swift-the-eras-tour-onsale-explained/)).
+The fastest connection or the best bot wins. In the FTC's case against Ticketmaster, five brokers bought
+**246,407 tickets with 6,345 accounts** ([FTC](https://www.ftc.gov/node/299426)).
+
+**The fix is a ballot.** You apply, a draw picks the winners, and the winners pay. The FIFA World Cup 2026
+draw received **over 500 million ticket requests**
 ([FIFA](https://inside.fifa.com/media-releases/over-500-million-ticket-requests-world-cup-2026-random-selection-draw)),
-and Wimbledon and most big Japanese concerts run ballots too. A ballot fixes the race, but it has to deal
-with money in one of two ways, and both are bad:
+and Nike sells its most wanted launches by draw ([Nike](https://www.nike.com/gb/help/a/nike-launch-drawing)).
 
-| How the ballot handles money | What goes wrong |
-|---|---|
-| **Pay only if you win** (Wimbledon, FIFA 2026, Japanese lotteries) | Entering is free, so it is cheap to flood. Winners must then pay before a deadline, or a stored card is charged after the draw. Cards fail and people miss deadlines, so seats get re-drawn. |
-| **Pay up front, refund the losers** | Every fan's money is tied up. The seller has to refund most entrants, which takes days or weeks and costs fees. |
-| **Either way** | Fans have to trust that the draw was fair. Nobody can check it. |
+**But a ballot still has to take the money, and every way it does that costs fans.**
+
+| How the ballot takes the money | Who does it today | What goes wrong |
+|---|---|---|
+| **Hold every entrant's card at entry**, charge the winners | Nike draws in some regions: *"you'll be required to pre-authorise your payment method prior to submitting your entry"* ([Nike](https://www.nike.com/gb/help/a/nike-launch-drawing)). Sneaker raffles such as Commonwealth: *"For non-winners, the pre-authorization charge will be voided"* ([Commonwealth](https://commonwealth-launches.gorgias.help/en-US/what-is-a-pre-authorization-charge-370806)). | Losers wait for the hold to drop: up to **3–5 working days** at Footpatrol ([Footpatrol](https://blog.footpatrol.com/footpatrol-launches-how-does-pre-auth-work)). Enter five raffles and five holds sit on your card. |
+| **Charge only the winners**, after the draw | FIFA World Cup 2026: cards are charged automatically if you win, and can't be changed once applications close ([FIFA help centre](https://gpcustomersupportfwc2026.tickets.fifa.com/hc/en-gb/sections/31506399588637-Random-Selection-Draw)) | Nothing proves a winner can pay. Cards fail after the draw, and the seller has to retry, chase or re-draw. Free entries are also cheap to flood. |
+| **Take everyone's money up front, refund the losers** | How oversubscribed share sales used to work. India now *blocks* the money in the applicant's bank account instead (ASBA): *"the funds in the bank account are blocked"*, then only the allotted amount is debited ([Chittorgarh](https://www.chittorgarh.com/keyword/initiation-of-refunds/1097/)). | Every fan's money is tied up, and refunds take days and cost fees. |
+| **Every way** | | Fans have to trust that the draw was fair. Nobody can check it. |
+
+The first row is the right idea, and it is already running on cards. It just runs on rails built for hotels
+and petrol stations: slow to release, and only for people who have a card. **In Nigeria, 3.2% of adults
+have a credit card** ([World Bank Findex 2025](https://api.worldbank.org/v2/country/IDN;NGA/indicator/fin10?source=28&format=json)),
+so "pre-authorise your card" isn't an answer for most fans in Lagos.
+
+**Truce is that first row on Fiber.** The hold is released in about a second, not days. No card is
+needed. Anyone can check the draw. And the winning payment's secret is the ticket.
+
+**What Truce does not fix**, so nobody has to find it out:
+
+- **A rich scalper.** Locking the price makes a thousand fake entries cost a thousand real deposits, but the
+  money comes back, so a buyer with capital can still buy odds. Capping entries per verified fan is a seller
+  policy that sits on top (see [What's next](#whats-next)).
+- **Resale.** The ticket is a secret, so it can be passed on. That allows face-value transfers, and also
+  resale. Checking a name at the gate is the seller's choice.
+- **Cancelled shows.** A winner's money is paid to the organiser at the draw. If the show is cancelled later,
+  refunding it is still the organiser's job.
 
 ## The idea, in plain words
 
@@ -90,10 +115,17 @@ many entries are already locked and when entries close. Press **Lock 25 CKB to e
 ### 2. Your money is locked, not spent
 
 About 0.1–0.3 s later, your entry is a real hold on Fiber testnet. The page shows the route your money is
-locked along (*fan → hub → organiser*), your payment hash, and a countdown. Changed your mind? You can
-cancel the hold yourself while entries are still open.
+locked along (*fan → hub → organiser*), your payment hash, and a countdown.
 
-<img src="docs/img/locked.jpg" alt="Locked view: You're in. Locked in 0.32 s. 10 CKB held, still yours. Route fan3 → hub → organiser." width="100%">
+Under **On the channel**, the page reads your hold straight from the paying node every 2 seconds: the
+in-flight payment (TLC) that carries your payment hash, its amount (the price plus the hub's 0.1% fee, which
+is only paid if you win) and its status, `Committed`. When the hold is cancelled you watch it leave the
+channel. The channel totals count every hold on that demo wallet's channel, not only yours. (fan1 also
+still carries holds stranded when channels closed during a Dec 15 outage; nobody can take them, and they
+return when they expire.)
+Changed your mind? You can cancel the hold yourself while entries are still open.
+
+<img src="docs/img/locked.jpg" alt="Locked view: 25 CKB held, still yours, locked along fan1 → hub → organiser. On the channel, read from the node: your hold 25.025 CKB, TLC #4228, status Committed." width="100%">
 
 ### 3. The draw waits for a block nobody has seen
 
@@ -115,9 +147,11 @@ Press **Show at the gate** to get the QR code a door scanner reads:
 
 ### 4b. You didn't win: nothing to refund
 
-Your hold is cancelled about a second after the draw. You paid nothing, not even a fee.
+Your hold is cancelled about a second after the draw, and the channel readout shows your TLC leaving.
+You paid nothing, not even a fee. The page puts that next to what a card raffle does: up to 3–5 working
+days for the same hold to drop.
 
-<img src="docs/img/lost.jpg" alt="Lost view: 'Not drawn this time.' Your 25 CKB was never paid; the hold was cancelled 2.1 s after the draw. Spendable again 25 CKB. Fees you paid 0." width="100%">
+<img src="docs/img/lost.jpg" alt="Lost view: Not drawn this time. Your 25 CKB was never paid; the hold was cancelled 2.5 s after the draw. On the channel: your hold 0 CKB, gone. A card raffle takes 3–5 working days; this one took 2.5 s." width="100%">
 
 ### 5. The gate admits a ticket once
 
@@ -233,6 +267,21 @@ winner can have it, because the organiser releases it only by settling that exac
 is simply `truce:<secret>`. At the door, the gate hashes the secret, finds the winning entry with that
 payment hash, shows the seat, and marks it used. No account, no PDF, and it works once.
 
+### Sales that stay open for weeks
+
+FIFA's 2026 application window ran for a month. A Fiber hold should last hours, not weeks: every hop's
+expiry has to cover the whole hold, and a channel force-closes when a hold overruns it (we hit exactly that on
+our own testnet nodes after a long outage). Truce's answer for long sales, **designed but not built yet**:
+
+1. **Apply any time.** Applying is free. It reserves your place in the ballot and nothing else.
+2. **Lock in the last hour.** In the final hour before the draw, every applicant gets a hold invoice to pay.
+   Applications that don't lock by the close are dropped.
+3. **Draw as now.** The list fingerprint is published at close, a future block is named, and the holds
+   settle or cancel in a second.
+
+Fans then prove they can pay at the last moment, not weeks earlier, and no hold ever lives longer than
+an hour plus the draw.
+
 ---
 
 ## What is real and what is demo
@@ -273,18 +322,19 @@ The video shows the live Fiber run: real hold invoices, settles and cancels on t
 
 ## Live numbers
 
-At Dec 14, 23:44 UTC (live values at [`/api/stats`](https://truce-ballot.vercel.app/api/stats)):
+At Dec 15, 21:45 UTC (live values at [`/api/stats`](https://truce-ballot.vercel.app/api/stats)):
 
 | | |
 |---|---|
-| Draws run | **63** |
-| Holds placed on Fiber testnet | **2,789** |
-| Winners paid | **732** |
-| Holds cancelled (losers, nothing paid) | **2,014** |
+| Draws run | **253** |
+| Holds placed on Fiber testnet | **10,773** |
+| Winners paid | **2,904** |
+| Holds cancelled (losers, nothing paid) | **7,728** |
 | Refunds owed | **0** |
-| Median time to lock an entry | **0.21 s** |
-| Median time to settle every winner of a draw | **0.73 s** |
-| Median time to cancel every losing hold | **1.05 s** |
+| Median time to lock an entry | **0.17 s** |
+| Median time to settle every winner of a draw | **0.92 s** |
+| Median time to cancel every losing hold | **1.14 s** |
+| Entries that failed to lock (nothing moved) | **324**, 303 of them in one hour on Dec 15 while channels were reopened after an outage, and none since |
 
 Before the public demo, a stress test locked **250 entries at once in 4.7 s with zero failures**. Run
 logs are in `fiber/runs/`.
@@ -301,7 +351,7 @@ logs are in `fiber/runs/`.
 | **`settle_invoice`** | Pays every winner, all at once, right after the draw | `engine.ts` → `draw()` |
 | **`cancel_invoice`** | Releases every losing hold, all at once. Also used when a fan cancels their own entry. | `engine.ts` → `draw()`, `leave()` |
 | **`get_payment`** on the payer node | Confirms the outcome and reads the preimage, which becomes the ticket | `engine.ts` → `draw()` |
-| **`list_channels`** | Live channel balances and in-flight holds, shown at `/api/network` | `engine.ts` → `network()` |
+| **`list_channels`** | Shows each fan their own hold on the locked screen: the TLC carrying their payment hash, its amount and status, read from the paying node every 2 s. Also the channel snapshot at `/api/network`. | `engine.ts` → `hold()`, `network()` |
 | **CKB RPC**: `get_tip_block_number`, `get_block_hash` | Names the draw block and reads its hash as the seed | `server/src/ckb.ts` |
 
 **What we learned building on Fiber** (full notes in [`fiber/NOTES.md`](fiber/NOTES.md)):
@@ -329,7 +379,7 @@ How Truce maps to each judging criterion:
 | **Relevance to Fiber and CKB** | Hold invoices are the product, not a payment add-on. Settle and cancel decide the ballot, the preimage is the ticket, and a CKB block hash is the seed. [How Truce uses Fiber](#how-truce-uses-fiber). |
 | **Technical soundness** | Pinned routes, the TLC cap handled, real timings, zero failures since the channels were rebalanced, and a watchdog. The draw can be checked independently. [Live numbers](#live-numbers), [`fiber/NOTES.md`](fiber/NOTES.md). |
 | **User friendliness** | Plain words throughout ("locked, not spent"), no wallet set-up for the demo, and a QR ticket. |
-| **Market viability** | It fixes the payment gap in ballots that FIFA, Wimbledon and Japanese promoters already run. Business model: a small fee per ticket drawn; losing entries cost no one anything. [The problem](#the-problem). |
+| **Market viability** | Sellers already run this exact model on cards (Nike draws and sneaker raffles hold your card at entry) and live with its costs: days-long releases and card-only access. Ballots are mainstream (500 million FIFA 2026 requests). Business model: a small fee per ticket drawn; losing entries cost no one anything. [The problem](#the-problem). |
 | **Documentation quality** | This README, [`fiber/NOTES.md`](fiber/NOTES.md) (node setup, RPC payloads, timing rules) and comments in the code. |
 | **Practical usefulness** | Any oversubscribed sale: concerts, football, festivals, limited product drops. |
 | **Potential for further development** | Fans paying from their own wallet, one entry per verified fan, face-value resale by passing the secret on, mainnet. [What's next](#whats-next). |
@@ -413,6 +463,7 @@ a ballot needs the organiser key.
 | `GET /api/ballots/:id` | One ballot: status, seats, price, list hash, draw block, seed, results. Add `?entries` for every entry. |
 | `POST /api/ballots/:id/enter` | Enter. Returns the entry and a private `token`. |
 | `GET /api/entries/:id` | Your entry (`Authorization: Bearer <token>`): status, lock time, rank, seat, ticket |
+| `GET /api/entries/:id/hold` | Your hold as the paying node's channel holds it: the TLC with your payment hash, plus that channel's totals (same token) |
 | `POST /api/entries/:id/leave` | Cancel your hold while entries are open |
 | `POST /api/ballots` | Create a ballot `{ title, venue, seats, price, crowd, closeIn }`. Returns `{ id, key }`. |
 | `POST /api/ballots/:id/close` | Close entries and draw (`Authorization: Bearer <key>`) |
@@ -455,9 +506,10 @@ though, so this alone doesn't stop a determined buyer. A real launch would cap e
 (see [What's next](#whats-next)).
 
 **Why not a normal card pre-authorisation?**
-Card holds take days to release, cost the seller fees for every hold, and can fail when charged later. Nobody
-can check a draw that uses them. A Fiber hold is released in about a second, and the proof of payment
-doubles as the ticket.
+Sneaker raffles already do exactly that, and losers wait up to 3–5 working days for the hold to drop
+([Footpatrol](https://blog.footpatrol.com/footpatrol-launches-how-does-pre-auth-work)). It also needs a card,
+which most fans in Nigeria don't have (3.2% of adults hold a credit card), and nobody can check the draw.
+A Fiber hold is released in about a second, and the proof of payment doubles as the ticket.
 
 **How big can a ballot be?**
 One channel carries at most 125 holds at once, so capacity grows with the organiser's inbound channels:

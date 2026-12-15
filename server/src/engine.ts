@@ -382,6 +382,35 @@ export class Engine {
     return { ok: true as const, admitted: commit, ballot: b.id, title: b.title, seat: e.seat, n: e.n, hash: e.payment_hash };
   }
 
+  // ---------------------------------------------------------------- one entry's hold, as the payer's channel holds it
+  // Read straight from the paying node's list_channels: the TLC carrying this payment hash, plus the channel's
+  // spendable and locked totals. One read per payer per second at most, however many pages are polling.
+  private chanCache = new Map<Fan, { at: number; p: Promise<Channel | null> }>();
+  private payerChannel(fan: Fan) {
+    const c = this.chanCache.get(fan);
+    if (c && now() - c.at < 1000) return c.p;
+    const p = this.fans[fan].listChannels()
+      .then((cs) => cs.find((x) => x.channel_outpoint === this.fanChannel[fan]) ?? cs.find((x) => x.state.state_name === "ChannelReady") ?? null)
+      .catch(() => null);
+    this.chanCache.set(fan, { at: now(), p });
+    return p;
+  }
+  async hold(e: EntryRow) {
+    const fan = e.payer as Fan;
+    if (!this.fans[fan]) return null;
+    const ch = await this.payerChannel(fan);
+    if (!ch) return null;
+    const state = (s: unknown) => (s && typeof s === "object" ? Object.values(s as Record<string, string>)[0] : String(s));
+    const t = ch.pending_tlcs.find((x) => x.payment_hash === e.payment_hash);
+    const live = ch.pending_tlcs.filter((x) => state(x.status) === "Committed");
+    return {
+      node: fan, peer: "hub", channel: ch.channel_outpoint ?? ch.channel_id, at: now(),
+      // local_balance still counts the amounts held in offered TLCs; they leave it only when a hold settles
+      spendable: shannonToCkb(fromHex(ch.local_balance) - fromHex(ch.offered_tlc_balance)), locked: shannonToCkb(fromHex(ch.offered_tlc_balance)), holds: live.length,
+      tlc: t ? { id: Number(fromHex(t.id)), amount: shannonToCkb(fromHex(t.amount)), status: state(t.status), expiry: Number(fromHex(t.expiry)) } : null,
+    };
+  }
+
   // ---------------------------------------------------------------- network snapshot
   private netCache: { at: number; v: unknown } = { at: 0, v: null };
   async network() {

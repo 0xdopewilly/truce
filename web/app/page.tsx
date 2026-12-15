@@ -7,7 +7,7 @@ import { LiveKicker, EnterLabel, Board, ProofLock, ProofBlock, ProofSettle, Proo
 
 const FACTS = [
   { n: 964439, label: "people queued online for one BTS date in Jakarta. Two days sold out in about an hour.", src: "CNN Indonesia, Jun 2026", href: "https://www.cnnindonesia.com/hiburan/20260619120156-227-1370787/war-tiket-konser-bts-jakarta-day-3-antrean-tembus-960-ribu" },
-  { n: 9.4, suffix: "%", dp: 1, label: "of refunds had reached DAY6 fans a month after the date they were promised.", src: "IDN Times, 2025", href: "https://www.idntimes.com/news/indonesia/data-fans-refund-tiket-konser-day6-baru-9-4-persen-dari-rp4-3-miliar-00-9c71q-8hk4nd" },
+  { n: 5, label: "working days, at worst, before a losing raffle entry gets its card hold back. On Fiber it takes about a second.", src: "Footpatrol, pre-auth FAQ", href: "https://blog.footpatrol.com/footpatrol-launches-how-does-pre-auth-work" },
   { n: 246407, label: "tickets bought by five brokers using 6,345 accounts, per the FTC's case against Ticketmaster.", src: "FTC, 2025", href: "https://www.ftc.gov/node/299426" },
   { n: 3.2, suffix: "%", dp: 1, label: "of adults in Nigeria have a credit card, so “pre-authorise your card” isn't an answer.", src: "World Bank Findex 2025", href: "https://api.worldbank.org/v2/country/IDN;NGA/indicator/fin10?source=28&format=json" },
 ];
@@ -92,7 +92,7 @@ export default function Home() {
       <section className={s.why} data-shot="calm">
         <div className={s.whyHead}>
           <h2 className={`display ${s.h2}`} data-reveal="light">Queues reward bots.<br />Refunds punish fans.</h2>
-          <p data-reveal="rise">The biggest shows in Lagos and Jakarta sell out to whoever refreshes fastest, and when a show is cancelled the money comes back slowly, if it comes back at all.</p>
+          <p data-reveal="rise">The biggest shows in Lagos and Jakarta sell out to whoever refreshes fastest. Ballots end the race, but they still handle the money badly: hold every entrant&rsquo;s card and the losers wait days to get it back, or charge only the winners and cards fail after the draw. And most fans here don&rsquo;t have a card to hold.</p>
         </div>
         <div className={s.facts}>
           {FACTS.map((f, i) => (

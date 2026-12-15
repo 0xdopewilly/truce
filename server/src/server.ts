@@ -53,6 +53,13 @@ function stats() {
   };
 }
 
+// health must answer instantly (the site picks live or backup mode from it), so the tip is refreshed in the background
+let tipSeen: { at: number; n: number | null } = { at: 0, n: null };
+function healthTip() {
+  if (Date.now() - tipSeen.at > 10_000) { tipSeen.at = Date.now(); void tipNumber().then((n) => { tipSeen.n = n; }).catch(() => {}); }
+  return tipSeen.n;
+}
+
 // ---------------------------------------------------------------- tiny router
 const hits = new Map<string, number[]>();
 function limit(req: IncomingMessage, key: string, max: number, windowMs: number) {
@@ -96,7 +103,7 @@ const server = createServer(async (req, res) => {
   try {
     if (!engine.ready && p !== "/api/health") throw new HttpError(503, "Starting up");
     let r: RegExpMatchArray | null;
-    if (req.method === "GET" && p === "/api/health") return send(res, 200, { ok: engine.ready, tip: await tipNumber().catch(() => null), lastError: engine.lastError || null });
+    if (req.method === "GET" && p === "/api/health") return send(res, 200, { ok: engine.ready, tip: healthTip(), lastError: engine.lastError || null });
     if (req.method === "GET" && p === "/api/stats") return send(res, 200, stats());
     if (req.method === "GET" && p === "/api/network") return send(res, 200, await engine.network());
     if (req.method === "GET" && p === "/api/ballots") {
@@ -138,6 +145,12 @@ const server = createServer(async (req, res) => {
       const key = (req.headers.authorization ?? "").replace(/^Bearer /, "");
       if (!e || key !== e.token) throw new HttpError(404, "No such entry");
       return send(res, 200, entryView(e));
+    }
+    if (req.method === "GET" && (r = m(/^\/api\/entries\/([\w-]{6,})\/hold$/))) {
+      const e = engine.entry(r[1]);
+      const key = (req.headers.authorization ?? "").replace(/^Bearer /, "");
+      if (!e || key !== e.token) throw new HttpError(404, "No such entry");
+      return send(res, 200, await engine.hold(e));
     }
     if (req.method === "POST" && (r = m(/^\/api\/entries\/([\w-]{6,})\/leave$/))) {
       const e = engine.entry(r[1]);

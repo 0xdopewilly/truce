@@ -67,6 +67,11 @@
 .returns { border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.45; color: var(--bone-2); border: 1px solid rgba(255, 74, 28, 0.4); }
 .returns b { display: block; color: var(--bone); margin-bottom: 4px; }
 
+.compare { margin: 0; font-size: 13px; line-height: 1.5; color: var(--bone-3); border-left: 2px solid var(--vermillion); padding: 2px 0 2px 12px; }
+.compare b { color: var(--bone); font-weight: 500; }
+.compare a { color: var(--bone-3); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.compare a:hover { color: var(--bone); }
+
 .footnote { margin: 18px 0 0; font-size: 12px; color: var(--bone-4); max-width: 520px; }
 
 @media (max-width: 760px) {

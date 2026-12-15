@@ -1,14 +1,14 @@
 {
-  "at": 1797352024994,
+  "at": 1797371647951,
   "stats": {
-    "locked": 6209,
-    "won": 1660,
-    "released": 4460,
-    "draws": 147,
-    "failed": 279,
+    "locked": 10904,
+    "won": 2940,
+    "released": 7819,
+    "draws": 256,
+    "failed": 324,
     "refundsOwed": 0,
-    "lockP50Ms": 136,
-    "settleMedianMs": 600,
-    "releaseMedianMs": 752
+    "lockP50Ms": 198,
+    "settleMedianMs": 976,
+    "releaseMedianMs": 1137
   }
 }

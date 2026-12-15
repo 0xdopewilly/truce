@@ -9,6 +9,10 @@ import { useMode } from "@/lib/mode";
 import Amp from "@/components/Amp";
 import LiveClock from "@/components/LiveClock";
 import TicketQR from "@/components/TicketQR";
+import HoldOnChannel from "@/components/hold/HoldOnChannel";
+
+// a sneaker raffle that holds your card at entry, for comparison with a Fiber hold
+const RAFFLE_SRC = "https://blog.footpatrol.com/footpatrol-launches-how-does-pre-auth-work";
 
 type View = "loading" | "offline" | "enter" | "paying" | "locked" | "drawing" | "won" | "released" | "failed" | "results";
 
@@ -163,6 +167,7 @@ function Flow({ id }: { id: string }) {
                 <div><div className="led-n" style={{ fontSize: 24 }}>{entry.price} CKB</div><div className={s.muted}>held · still yours</div></div>
               </div>
               <p className={s.body}>{backup ? <>Simulated along {entry.payer} → hub → organiser, the route a live hold takes.</> : <>It&rsquo;s locked along {entry.payer} → hub → organiser.</>} If the draw doesn&rsquo;t pick you, the hold is cancelled on the spot.</p>
+              {me && <HoldOnChannel entryId={me.id} token={me.token} phase="locked" price={entry.price} />}
             </div>
             <dl className={s.rows}>
               <div><dt>Entry</dt><dd className="led-n">Nº {String(entry.n).padStart(3, "0")}</dd></div>
@@ -222,6 +227,10 @@ function Flow({ id }: { id: string }) {
               <div><dt>Fees you paid</dt><dd className="led-n">0</dd></div>
               {entry.rank != null && <div><dt>Your rank</dt><dd>{entry.rank + 1} of {fmt(b.entryCount ?? 0)} · top {b.seats} won</dd></div>}
             </dl>
+            {me && <HoldOnChannel entryId={me.id} token={me.token} phase="released" price={entry.price} />}
+            {b.status === "drawn" && b.releaseMs != null && (
+              <p className={s.compare}>A sneaker raffle that holds your card at entry gives losers their money back in <b>3–5 working days</b>. {backup ? <>Live on Fiber it takes about <b>a second</b>.</> : <>This one took <b className="led-n">{secs(b.releaseMs)}</b>.</>} <a href={RAFFLE_SRC} target="_blank" rel="noreferrer">Footpatrol&rsquo;s pre-auth&nbsp;FAQ&nbsp;↗</a></p>
+            )}
             <div className={s.actionsRow}>
               <Link href="/b/live" className={`btn btn-light ${s.grow}`} onClick={again}>Try the next ballot</Link>
               {b.status === "drawn" && <Link href={`/verify?b=${b.id}`} className="btn btn-ghost">Check the draw</Link>}

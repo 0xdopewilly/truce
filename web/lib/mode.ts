@@ -20,12 +20,18 @@ function pinned(): Mode | null {
   } catch { return null; }
 }
 
-async function healthy() {
+async function check(ms: number) {
   try {
-    const r = await fetch("/api/health", { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    const r = await fetch("/api/health", { cache: "no-store", signal: AbortSignal.timeout(ms) });
     const j = await r.json();
     return r.ok && j.ok === true;
   } catch { return false; }
+}
+// one blip (a slow tunnel hop, an API restart) shouldn't put a visitor in backup mode: ask twice before deciding
+async function healthy() {
+  if (await check(7000)) return true;
+  await new Promise((r) => setTimeout(r, 1200));
+  return check(6000);
 }
 
 let decided: Promise<Mode> | null = null;

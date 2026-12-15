@@ -16,6 +16,11 @@ export type Entry = {
   lockMs: number | null; heldAt: number | null; rank: number | null; seat: string | null; score: string | null; error: string | null;
   ticket: string | null; admittedAt: number | null; title: string; venue: string; date: string; price: number; token?: string;
 };
+/** One entry's hold as the paying node's channel shows it (GET /entries/:id/hold). */
+export type Hold = {
+  node: string; peer: string; channel: string; at: number; spendable: number; locked: number; holds: number; simulated?: boolean;
+  tlc: { id: number; amount: number; status: string; expiry: number } | null;
+} | null;
 export type Stats = { locked: number; won: number; released: number; draws: number; failed: number; refundsOwed: number; lockP50Ms: number | null; settleMedianMs: number | null; releaseMedianMs: number | null };
 export type Event = { ballot: string; at: number; type: string; [k: string]: unknown };
 

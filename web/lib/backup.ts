@@ -340,6 +340,20 @@ export async function handle(method: string, path: string, opts: { key?: string;
     return { ok: true };
   }
 
+  if ((r = m(/^\/entries\/([\w-]{6,})\/hold$/)) && method === "GET") {
+    // the live API reads this from the payer node's channel; here it is modelled, and says so
+    const e = load().entries[r[1]];
+    if (!e || opts.key !== e.token) throw new BackupError(404, "No such entry");
+    const v = entryView(e), d = def(e.ballot)!, r2 = rng(`hold:${e.payer}:${d.id}`);
+    const holds = 3 + Math.floor(r2() * 12), base = 2899.975 - holds * d.price * 1.001;
+    const mineHeld = v.status === "held" || v.status === "issued";
+    return {
+      node: e.payer, peer: "hub", channel: "simulated", at: now(), simulated: true,
+      spendable: +(base - (mineHeld ? d.price * 1.001 : 0)).toFixed(3), locked: +((holds + (mineHeld ? 1 : 0)) * d.price * 1.001).toFixed(3), holds: holds + (mineHeld ? 1 : 0),
+      tlc: v.status === "issued" || v.status === "held" ? { id: parseInt(e.hash.slice(2, 6), 16), amount: +(d.price * 1.001).toFixed(3), status: "Committed", expiry: e.createdAt + 4 * 3600_000 } : null,
+    };
+  }
+
   if ((r = m(/^\/entries\/([\w-]{6,})(\/leave)?$/))) {
     const e = load().entries[r[1]];
     if (!e || opts.key !== e.token) throw new BackupError(404, "No such entry");
