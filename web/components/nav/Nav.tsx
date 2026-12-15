@@ -7,6 +7,7 @@ import { borrowShot, pullBeam, returnShot } from "@/lib/stage/store";
 import { useCountdown } from "@/components/motion/useCountdown";
 import { fmt } from "@/lib/demo";
 import { useSummary } from "@/lib/live";
+import { useMode } from "@/lib/mode";
 import { lenis } from "@/components/motion/SmoothScroll";
 
 const LINKS = [
@@ -24,6 +25,7 @@ export default function Nav() {
   const [lamp, setLamp] = useState<number | null>(null);
   const [menuHot, setMenuHot] = useState<number | null>(null);
   const { live, offline } = useSummary();
+  const { mode } = useMode();
   const countdown = useCountdown(live?.closeAt ?? undefined);
   const bid = live?.id ?? "···";
   const city = live ? live.venue.split(",").pop()!.trim().toUpperCase() : "";
@@ -91,7 +93,7 @@ export default function Nav() {
           <span className={s.boardTrack} aria-hidden="true">
             {[0, 1].map((k) => (
               <span key={k} className={s.boardRun}>
-                {offline ? <>LIVE NODE RESTING · EVERY PAST DRAW CAN BE RE-RUN ON VERIFY ·&nbsp;</> : <>BALLOT {bid} · {fmt(live?.locked ?? 0)} LOCKED · DRAW IN {countdown} · {city} · {live?.seats ?? 0} SEATS · CKB TESTNET ·&nbsp;</>}
+                {offline ? <>LIVE NODE RESTING · EVERY PAST DRAW CAN BE RE-RUN ON VERIFY ·&nbsp;</> : <>BALLOT {bid} · {fmt(live?.locked ?? 0)} LOCKED · DRAW IN {countdown} · {city} · {live?.seats ?? 0} SEATS · {mode === "backup" ? "BACKUP MODE" : "CKB TESTNET"} ·&nbsp;</>}
               </span>
             ))}
           </span>

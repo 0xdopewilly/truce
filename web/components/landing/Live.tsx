@@ -1,5 +1,6 @@
 "use client";
 import { useSummary } from "@/lib/live";
+import { useMode } from "@/lib/mode";
 import { fmt, secs } from "@/lib/api";
 import LiveNumber from "@/components/LiveNumber";
 import LiveClock from "@/components/LiveClock";
@@ -8,8 +9,10 @@ const city = (v?: string) => v?.split(",").pop()?.trim() ?? "";
 
 export function LiveKicker() {
   const { live, offline } = useSummary();
+  const { mode } = useMode();
   if (offline) return <>Live on CKB testnet · node resting</>;
-  return <>{live ? `Ballot ${live.id} is open · ${city(live.venue)} · CKB testnet` : "Live on CKB testnet"}</>;
+  const tail = mode === "backup" ? "backup mode" : "CKB testnet";
+  return <>{live ? `Ballot ${live.id} is open · ${city(live.venue)} · ${tail}` : `Live on ${tail}`}</>;
 }
 export function EnterLabel() {
   const { live } = useSummary();
@@ -29,7 +32,8 @@ export function Board({ cls }: { cls: { red: string } }) {
 // proof chips: live medians from the running node, the spike's numbers until it answers
 export function ProofLock() {
   const { stats } = useSummary();
-  return <><span className="led-n">{secs(stats?.lockP50Ms)}</span> median time to lock an entry, live on Fiber testnet</>;
+  const { mode } = useMode();
+  return <><span className="led-n">{secs(stats?.lockP50Ms)}</span> median time to lock an entry, {mode === "backup" ? "last measured live on Fiber testnet" : "live on Fiber testnet"}</>;
 }
 export function ProofBlock() {
   const { last } = useSummary();

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import s from "./ballot.module.css";
 import { goShot, getStage } from "@/lib/stage/store";
 import { api, useLive, mine, fmt, secs, short, type Ballot, type Entry, type Event } from "@/lib/api";
+import { useMode } from "@/lib/mode";
 import Amp from "@/components/Amp";
 import LiveClock from "@/components/LiveClock";
 import TicketQR from "@/components/TicketQR";
@@ -28,6 +29,7 @@ export default function BallotFlow({ id }: { id: string }) {
 }
 
 function Flow({ id }: { id: string }) {
+  const backup = useMode().mode === "backup";
   const [me, setMe] = useState<{ id: string; token: string } | null>(null);
   const [entering, setEntering] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -106,7 +108,7 @@ function Flow({ id }: { id: string }) {
       <section className={s.panel} key={view} data-state={view} aria-live="polite">
         <header className={s.head}>
           <span className={s.chip}><span className={s.dot} aria-hidden="true" />Ballot {id} · {b ? (b.status === "open" ? "open" : b.status === "drawn" ? "drawn" : "drawing") : "…"}</span>
-          <span className={s.demo}>CKB testnet · Fiber</span>
+          <span className={s.demo}>{backup ? "CKB testnet · backup mode" : "CKB testnet · Fiber"}</span>
         </header>
 
         {view === "loading" && <p className={s.where}>Reaching the organiser&rsquo;s Fiber node…</p>}
@@ -136,7 +138,7 @@ function Flow({ id }: { id: string }) {
             <div className={s.actions}>
               <button className={`btn btn-light ${s.wide}`} onClick={enter} disabled={closingSoon}>{closingSoon ? "Closing… next ballot opens in a moment" : <>Lock {b.price} CKB to enter <span className="arrow">→</span></>}</button>
               {err && <p className={s.err}>{err}</p>}
-              <p className={s.fine}>About 1 in {odds} right now · paid from a demo wallet on testnet</p>
+              <p className={s.fine}>About 1 in {odds} right now · {backup ? "simulated in this browser, drawn from a real CKB block" : "paid from a demo wallet on testnet"}</p>
             </div>
           </>
         )}
@@ -145,7 +147,7 @@ function Flow({ id }: { id: string }) {
           <div className={s.paying}>
             <div className={s.spinner} aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ ["--i" as string]: i }} />)}</div>
             <h2 className={`display ${s.sub}`}>Placing your hold…</h2>
-            <p className={s.body}>The organiser&rsquo;s node issued a hold invoice. Your demo wallet is paying it over Fiber, through the hub. The money locks along the route; nobody can take it yet.</p>
+            <p className={s.body}>{backup ? "Backup mode: this hold is simulated in your browser. Live, the organiser\u2019s node issues a hold invoice and a demo wallet pays it over Fiber, through the hub." : <>The organiser&rsquo;s node issued a hold invoice. Your demo wallet is paying it over Fiber, through the hub. The money locks along the route; nobody can take it yet.</>}</p>
             {entry?.invoice && <code className={s.invoice}>{entry.invoice.slice(0, 26)}…{entry.invoice.slice(-8)}</code>}
           </div>
         )}
@@ -160,7 +162,7 @@ function Flow({ id }: { id: string }) {
                 <span className={s.padlock} aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="8" width="12" height="8" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M6 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></span>
                 <div><div className="led-n" style={{ fontSize: 24 }}>{entry.price} CKB</div><div className={s.muted}>held · still yours</div></div>
               </div>
-              <p className={s.body}>It&rsquo;s locked along {entry.payer} → hub → organiser. If the draw doesn&rsquo;t pick you, the hold is cancelled on the spot.</p>
+              <p className={s.body}>{backup ? <>Simulated along {entry.payer} → hub → organiser, the route a live hold takes.</> : <>It&rsquo;s locked along {entry.payer} → hub → organiser.</>} If the draw doesn&rsquo;t pick you, the hold is cancelled on the spot.</p>
             </div>
             <dl className={s.rows}>
               <div><dt>Entry</dt><dd className="led-n">Nº {String(entry.n).padStart(3, "0")}</dd></div>
@@ -195,7 +197,7 @@ function Flow({ id }: { id: string }) {
             <h1 className={`display ${s.title}`}>Your light<br />was picked.</h1>
             <div className={s.result}>
               <span className={`led-n ${s.red}`}>{secs(b.settleMs)}</span>
-              <span>from draw to paid. {entry.price} CKB settled over Fiber, and the payment&rsquo;s secret came back to your wallet. That secret is your ticket.</span>
+              <span>from draw to paid. {backup ? <>In backup mode the settle is simulated; live, {entry.price} CKB settles over Fiber and the payment&rsquo;s secret comes back to your wallet.</> : <>{entry.price} CKB settled over Fiber, and the payment&rsquo;s secret came back to your wallet.</>} That secret is your ticket.</span>
             </div>
             <dl className={s.rows}>
               <div><dt>Seat</dt><dd>{entry.seat}</dd></div>
@@ -252,7 +254,7 @@ function Flow({ id }: { id: string }) {
           </>
         )}
       </section>
-      <p className={s.footnote}>Real Fiber hold invoices on CKB testnet. Your entry is paid by one of three demo wallet nodes we run, because browsers can&rsquo;t hold a Fiber channel yet.</p>
+      <p className={s.footnote}>{backup ? "Backup mode: our Fiber nodes are offline, so this ballot\u2019s holds and payments are simulated in your browser. The draw block, its hash and the scoring are real." : <>Real Fiber hold invoices on CKB testnet. Your entry is paid by one of three demo wallet nodes we run, because browsers can&rsquo;t hold a Fiber channel yet.</>}</p>
       {showQR && entry?.ticket && <TicketQR ticket={entry.ticket} seat={entry.seat} ballot={id} onClose={() => setShowQR(false)} />}
     </main>
   );

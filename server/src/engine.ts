@@ -51,6 +51,8 @@ export class Engine {
   pk = { hub: "", organizer: "" };
   orgChannels: Hex[] = [];
   fanChannel = {} as Record<Fan, Hex>;
+  /** fans whose channel to the hub is open right now; entries are only paid from these */
+  readyFans: Fan[] = [];
   private rr = 0;
   private orgRr = 0;
   private payStart = new Map<Hex, number>();
@@ -77,14 +79,22 @@ export class Engine {
       if (c?.invoice_status === "Received") this.markHeld(c.payment_hash);
     }).catch((e) => console.log("pubsub unavailable, polling only:", e.message));
     setInterval(() => this.poll().catch((e) => (this.lastError = String(e.message))), 2000);
+    // channels can close under us (a long outage lets holds expire, and peers force-close), so re-read them
+    setInterval(() => this.loadRoutes().catch((e) => (this.lastError = `routes: ${e.message}`)), 30_000);
     this.ready = true;
     await this.resume();
   }
 
   private async loadRoutes() {
     const ready = (c: Channel) => c.state.state_name === "ChannelReady";
-    this.orgChannels = (await this.hub.listChannels({ pubkey: this.pk.organizer })).filter(ready).map((c) => c.channel_outpoint!);
-    for (const f of FANS) this.fanChannel[f] = (await this.fans[f].listChannels({ pubkey: this.pk.hub })).find(ready)!.channel_outpoint!;
+    const org = (await this.hub.listChannels({ pubkey: this.pk.organizer })).filter(ready).map((c) => c.channel_outpoint!);
+    const fans: Fan[] = [];
+    for (const f of FANS) {
+      const c = (await this.fans[f].listChannels({ pubkey: this.pk.hub })).find(ready);
+      if (c) { this.fanChannel[f] = c.channel_outpoint!; fans.push(f); }
+    }
+    this.orgChannels = org;
+    this.readyFans = fans;
   }
 
   // ---------------------------------------------------------------- ballots
@@ -134,19 +144,22 @@ export class Engine {
   }
 
   // ---------------------------------------------------------------- entries
-  private pickFan(): Fan { return FANS[this.rr++ % FANS.length]; }
+  private pickFan(): Fan {
+    if (!this.readyFans.length || !this.orgChannels.length) throw new HttpError(503, "The organiser's channels are being reopened. Try again in a few minutes.");
+    return this.readyFans[this.rr++ % this.readyFans.length];
+  }
 
   async enter(ballotId: string, kind: "you" | "crowd") {
     const b = this.ballot(ballotId);
     if (!b) throw new HttpError(404, "No such ballot");
     if (b.status !== "open" || now() > b.close_at) throw new HttpError(409, "Entries for this ballot are closed");
     if (kind === "you" && b.close_at - now() < 3000) throw new HttpError(409, "Entries close in a moment. The next ballot opens right after.");
-    if ((q.inflight.get() as { c: number }).c >= MAX_INFLIGHT) throw new HttpError(503, "The organiser's channels are full right now. Try again in a minute.");
+    if ((q.inflight.get() as { c: number }).c >= Math.min(MAX_INFLIGHT, 115 * this.orgChannels.length)) throw new HttpError(503, "The organiser's channels are full right now. Try again in a minute.");
+    const payer = this.pickFan();
     const preimage = randomPreimage();
     const hash = paymentHash(preimage);
     const id = randomBytes(6).toString("base64url");
     const token = randomBytes(18).toString("base64url");
-    const payer = this.pickFan();
     const n = (q.nextN.get(ballotId) as { n: number }).n;
     q.insertEntry.run(id, ballotId, n, kind, payer, hash, preimage, token, now());
     try {
@@ -318,11 +331,14 @@ export class Engine {
     }
     // two direct hops, no routing needed: organiser -> hub on the organiser's fullest channel, then hub -> fan
     for (const [fan, amount] of owed) {
+      if (!this.readyFans.includes(fan)) continue;
+      try {
       const orgChs = (await this.org.listChannels({ pubkey: this.pk.hub })).filter((c) => c.state.state_name === "ChannelReady")
         .sort((a, b) => Number(fromHex(b.local_balance) - fromHex(a.local_balance)));
       await this.direct(this.org, this.hub, this.pk.hub, orgChs[0].channel_outpoint!, amount);
       const fanPk = (await this.fans[fan].nodeInfo()).pubkey;
       await this.direct(this.hub, this.fans[fan], fanPk, this.fanChannel[fan], amount);
+      } catch (e: any) { console.error("upkeep", fan, e.message); }
     }
     meta.set("upkeep_at", String(now()));
   }

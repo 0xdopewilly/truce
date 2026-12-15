@@ -5,6 +5,7 @@ import SmoothScroll from "@/components/motion/SmoothScroll";
 import Nav from "@/components/nav/Nav";
 import Intro from "@/components/motion/Intro";
 import Reveals from "@/components/motion/Reveals";
+import ModeNotice from "@/components/mode/ModeNotice";
 
 export const metadata: Metadata = {
   title: "Truce — fair ticket ballots on Fiber",
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Reveals />
         <Nav />
         {children}
+        <ModeNotice />
       </body>
     </html>
   );

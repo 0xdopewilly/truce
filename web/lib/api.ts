@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getMode, noteLiveFailure } from "./mode";
 
 export type Counts = { issued: number; held: number; won: number; released: number; failed: number };
 export type Ballot = {
@@ -21,14 +22,21 @@ export type Event = { ballot: string; at: number; type: string; [k: string]: unk
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 
 export async function api<T>(path: string, init?: RequestInit & { key?: string; json?: unknown }): Promise<T> {
+  // backup mode: the same API, answered in this browser (lib/backup.ts), loaded only when it's needed
+  if ((await getMode()) === "backup") {
+    const { handle, BackupError } = await import("./backup");
+    try { return (await handle(init?.method ?? "GET", path, { key: init?.key, json: init?.json })) as T; }
+    catch (e) { throw e instanceof BackupError ? new ApiError(e.status, e.message) : new ApiError(500, "Something went wrong in backup mode."); }
+  }
   const headers: Record<string, string> = {};
   if (init?.json !== undefined) headers["content-type"] = "application/json";
   if (init?.key) headers.authorization = `Bearer ${init.key}`;
   let res: Response;
   try {
     res = await fetch(`/api${path}`, { ...init, headers, body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body, cache: "no-store" });
-  } catch { throw new ApiError(0, "The Truce node can't be reached right now."); }
+  } catch { noteLiveFailure(); throw new ApiError(0, "The Truce node can't be reached right now."); }
   const body = await res.json().catch(() => ({}));
+  if (res.status >= 502) noteLiveFailure();
   if (!res.ok) throw new ApiError(res.status, body.error ?? (res.status >= 500 ? "The Truce node is offline right now." : `Request failed (${res.status})`));
   return body as T;
 }
@@ -56,13 +64,17 @@ export function useLive<T>(path: string | null, opts: { every?: number; stream?:
   }, [path, load, opts.every]);
   useEffect(() => {
     if (!opts.stream || !STREAM || typeof EventSource === "undefined") return;
-    const es = new EventSource(`/api${opts.stream}`);
+    let es: EventSource | null = null, gone = false;
     let pending: number | null = null;
-    es.onmessage = (m) => {
-      try { onEvent.current?.(JSON.parse(m.data)); } catch {}
-      if (pending === null) pending = window.setTimeout(() => { pending = null; void load(); }, 120);
-    };
-    return () => { es.close(); if (pending) clearTimeout(pending); };
+    void getMode().then((m) => {
+      if (m !== "live" || gone) return; // backup mode has no event stream; polling covers it
+      es = new EventSource(`/api${opts.stream}`);
+      es.onmessage = (msg) => {
+        try { onEvent.current?.(JSON.parse(msg.data)); } catch {}
+        if (pending === null) pending = window.setTimeout(() => { pending = null; void load(); }, 120);
+      };
+    });
+    return () => { gone = true; es?.close(); if (pending) clearTimeout(pending); };
   }, [opts.stream, load]);
   return { data, error, reload: load };
 }

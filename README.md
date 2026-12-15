@@ -21,7 +21,7 @@ Built on Fiber Network hold invoices, with every draw checkable on CKB.
 2. [The idea, in plain words](#the-idea-in-plain-words)
 3. [Try it in 4 minutes](#try-it-in-4-minutes) (with screenshots)
 4. [How it works](#how-it-works): hold invoices, the fair draw, the ticket
-5. [What is real and what is demo](#what-is-real-and-what-is-demo)
+5. [What is real and what is demo](#what-is-real-and-what-is-demo), and [what happens if the live node is offline](#if-the-live-node-is-offline)
 6. [Live numbers](#live-numbers)
 7. [How Truce uses Fiber](#how-truce-uses-fiber)
 8. [For judges](#for-judges)
@@ -249,8 +249,27 @@ We want you to know exactly what you're looking at.
 
 **Hosting:** the site runs on Vercel. It forwards `/api/*` through a Cloudflare tunnel to the Truce API,
 which runs next to the five nodes on one machine. Only the Truce API is exposed; the nodes' own control
-ports stay private (bound to 127.0.0.1). A watchdog restarts any part that stops. If the machine is
-offline, the site says so, and every past draw can still be checked on /verify.
+ports stay private (bound to 127.0.0.1). A watchdog ([`ops/keepalive.sh`](ops/keepalive.sh), every 2 minutes)
+restarts any part that stops and re-points the site when the tunnel's address changes.
+
+### If the live node is offline
+
+The Fiber nodes run on one machine, and that machine is sometimes switched off. Rather than show a dead
+page, the site then switches itself to **backup mode**, and says so in a notice and in the top bar
+("BACKUP MODE").
+
+| In backup mode | |
+|---|---|
+| 🧪 **Simulated, in your browser** | Entries, holds, settles and cancels. No Fiber payment sits behind them, and nothing leaves your browser. The crowd is generated, one ballot every 3 minutes, the same as live. |
+| ✅ **Still real** | The draw. Each ballot's draw block is a real CKB testnet block, named when entries close and read from a public CKB node ([testnet.ckb.dev](https://testnet.ckb.dev)). Winners are picked with the same rule as live: `ckb_hash(block hash ‖ payment hash)`, lowest scores win. **/verify** re-runs these draws against the public node, exactly as it does live ones. |
+| ✅ **Real figures** | The totals on the home page (holds placed, seats won, median times) are the live node's own numbers, saved when the site was last deployed. |
+| ⚠️ **Limits** | Your entries, tickets and organiser ballots live in your browser only, so the gate only knows tickets won in the same browser. |
+
+The site checks the live node when a page loads, so live mode comes back on its own once the machine is
+on. The code is in [`web/lib/backup.ts`](web/lib/backup.ts) (the rules) and [`web/lib/mode.ts`](web/lib/mode.ts)
+(the switch). To try it any time, add `?mode=backup` to a page's address (`?mode=auto` goes back).
+
+The video shows the live Fiber run: real hold invoices, settles and cancels on the nodes.
 
 ## Live numbers
 

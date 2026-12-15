@@ -1,0 +1,27 @@
+/* Backup-mode notice: a dark stub in the corner, over the stage and clear of the panels, wiped in like a ticket being torn off. */
+.card, .chip {
+  position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60;
+  background: var(--night-2); border: 1px solid var(--line-2); color: var(--bone-2);
+  animation: tear 0.7s var(--ease-out) both;
+}
+.card { right: max(16px, env(safe-area-inset-right)); width: min(400px, calc(100vw - 32px)); padding: 16px 18px 14px; border-radius: 14px; }
+/* wide screens: the empty floor between the page's left column and the stats board */
+@media (min-width: 1100px) { .card { right: auto; left: calc(50% - 200px); } }
+.chip {
+  left: max(16px, env(safe-area-inset-left));
+  display: inline-flex; align-items: center; gap: 9px; padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  font: 700 11px/1 var(--led); letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone);
+}
+.chip:hover { border-color: var(--bone-3); }
+.kicker { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font: 700 11px/1 var(--led); letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone); }
+.lamp { width: 7px; height: 7px; border-radius: 50%; background: var(--vermillion); flex: none; animation: blink 2.4s steps(1) infinite; }
+.text { margin: 0; font: 400 14px/1.45 var(--text); }
+.row { display: flex; gap: 18px; margin-top: 12px; }
+.link { padding: 0; background: none; border: 0; cursor: pointer; font: 400 13px/1 var(--text); color: var(--bone); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; transition: text-decoration-color 0.3s; }
+.link:hover { text-decoration-color: var(--bone); }
+.go { margin-top: 12px; padding: 10px 14px; border-radius: 999px; border: 0; cursor: pointer; background: var(--bone); color: var(--night); font: 600 13px/1 var(--text); }
+@keyframes tear { from { clip-path: inset(0 100% 0 0 round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
+/* an LED, not a glow: on most of the time, off for a beat */
+@keyframes blink { 0%, 86% { opacity: 1; } 87%, 100% { opacity: 0.18; } }
+@media (prefers-reduced-motion: reduce) { .card, .chip, .lamp { animation: none; } }
+@media (max-width: 520px) { .card { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: auto; } .text { font-size: 13px; } }
