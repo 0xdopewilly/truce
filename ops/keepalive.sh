@@ -15,6 +15,13 @@ exec 9>"$RUN/lock"; flock -n 9 || exit 0
 
 log() { echo "$(date -u +%FT%TZ) $*" >>"$RUN/keepalive.log"; }
 ok() { curl -sf -m "${2:-8}" -o /dev/null "$1/api/health"; }
+# check a tunnel URL with an address from public DNS: the Windows resolver behind WSL caches
+# "no such name" for minutes, so a fresh tunnel can look dead from here while the world can reach it
+tok() {
+  local h="${1#https://}" ip
+  ip=$(curl -s -m 6 -H 'accept: application/dns-json' "https://1.1.1.1/dns-query?name=$h&type=A" | grep -oE '"data":"[0-9.]+"' | head -1 | cut -d'"' -f4)
+  if [[ -n "$ip" ]]; then curl -sf -m "${2:-8}" --resolve "$h:443:$ip" -o /dev/null "$1/api/health"; else ok "$1" "${2:-8}"; fi
+}
 alive() { [[ -f "$RUN/$1.pid" ]] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; }
 # each service runs in its own session, so stopping it takes its whole process group
 stop() { alive "$1" && kill -- "-$(cat "$RUN/$1.pid")" 2>/dev/null; rm -f "$RUN/$1.pid"; }
@@ -45,20 +52,22 @@ fi
 
 # 3. Tunnel: restart if the process died or its URL failed three checks in a row
 url="$(cat "$RUN/tunnel.url" 2>/dev/null || true)"
-if alive tunnel && [[ -n "$url" ]] && ok "$url" 12; then clear_strikes tunnel
+if alive tunnel && [[ -n "$url" ]] && tok "$url" 12; then clear_strikes tunnel
 elif ! alive tunnel || [[ -z "$url" ]] || [[ $(strikes tunnel) -ge 3 ]]; then
   log "tunnel down, (re)starting"; stop tunnel; : >"$RUN/tunnel.log"
   setsid nohup cloudflared tunnel --no-autoupdate --url "$API_LOCAL" >>"$RUN/tunnel.log" 2>&1 9>&- & echo $! >"$RUN/tunnel.pid"
   url=""
-  for _ in $(seq 1 30); do url="$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$RUN/tunnel.log" | head -1)"; [[ -n "$url" ]] && break; sleep 1; done
+  for _ in $(seq 1 30); do url="$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$RUN/tunnel.log" | grep -v '^https://api\.' | head -1)"; [[ -n "$url" ]] && break; sleep 1; done
   if [[ -z "$url" ]]; then log "tunnel gave no URL"; exit 1; fi
-  for _ in $(seq 1 60); do ok "$url" 5 && break; sleep 2; done
+  # a quick tunnel can register but never get its DNS name; drop it so the next run asks for another
+  up=""; for _ in $(seq 1 60); do tok "$url" 5 && { up=1; break; }; sleep 2; done
+  if [[ -z "$up" ]]; then log "tunnel $url never became reachable, dropping it"; stop tunnel; rm -f "$RUN/tunnel.url"; exit 1; fi
   echo "$url" >"$RUN/tunnel.url"; clear_strikes tunnel; log "tunnel up at $url"
 fi
 
 # 4. Site: redeploy whenever it points somewhere other than the live tunnel
 url="$(cat "$RUN/tunnel.url" 2>/dev/null || true)"
-if [[ -n "$url" && "$url" != "$(cat "$RUN/deployed.url" 2>/dev/null)" ]] && ok "$url" 12; then
+if [[ -n "$url" && "$url" != "$(cat "$RUN/deployed.url" 2>/dev/null)" ]] && tok "$url" 12; then
   log "re-pointing $SITE at $url"
   cd "$ROOT/web" || exit 1
   vercel env rm TRUCE_API production --yes >>"$RUN/deploy.log" 2>&1
