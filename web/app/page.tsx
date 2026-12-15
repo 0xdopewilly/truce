@@ -136,7 +136,7 @@ export default function Home() {
         <div className={s.footTop}>
           <p className={s.footLine}>Built on Fiber Network, the payment-channel network on CKB. Running on testnet: no real money moves.</p>
           <nav className={s.footNav} aria-label="Footer">
-            <Link href="/ballots">Ballots</Link><Link href="/how">How it works</Link><Link href="/organise">Organise</Link><Link href="/verify">Verify</Link>
+            <Link href="/ballots">Ballots</Link><Link href="/how">How it works</Link><Link href="/organise">Organise</Link><Link href="/verify">Verify</Link><a href="https://github.com/0xdopewilly/truce" target="_blank" rel="noreferrer">Source</a>
           </nav>
         </div>
         <div className={`display ${s.giant}`} aria-hidden="true">TRUCE</div>
