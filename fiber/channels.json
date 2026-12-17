@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T11:49:03.687Z",
+  "updated": "2026-12-17T21:01:32.289Z",
   "pubkeys": {
     "organizer": "03a2eb605c063a79784a858bfd8a0985d6943042081496a244b44e2434c584f4d4",
     "hub": "031a62c047cb3087bb6dc53b46e319ec769392ad419565d72f2b8f69e70e1b7528",
@@ -11,10 +11,10 @@
     {
       "from": "fan1",
       "to": "hub",
-      "channel_id": "0x2d28989757498981c2491d26a4a63a88c40e8dd74150937890a80d1ddfb3ad28",
-      "channel_outpoint": "0x3fa876d44c7aead545a86936b261e686915c3b39df98863426764792a46484f900000000",
-      "funding_tx_hash": "0x3fa876d44c7aead545a86936b261e686915c3b39df98863426764792a46484f9",
-      "explorer": "https://pudge.explorer.nervos.org/transaction/0x3fa876d44c7aead545a86936b261e686915c3b39df98863426764792a46484f9",
+      "channel_id": "0xc1f0edae2df4739599fef6b4810a217b5b45872d796dfb4b396a2a17ff04a4a7",
+      "channel_outpoint": "0x43c7b13338ea2b9d1d3e388f76b69d01dae6491e8d20969dde6abaa2a8812a4b00000000",
+      "funding_tx_hash": "0x43c7b13338ea2b9d1d3e388f76b69d01dae6491e8d20969dde6abaa2a8812a4b",
+      "explorer": "https://pudge.explorer.nervos.org/transaction/0x43c7b13338ea2b9d1d3e388f76b69d01dae6491e8d20969dde6abaa2a8812a4b",
       "local_ckb": 2900,
       "remote_ckb": 0
     },
@@ -25,8 +25,8 @@
       "channel_outpoint": "0x623ef97874ce9a46d3945bd80f5b773c2b34da41c8cca00a4872b95c763520e600000000",
       "funding_tx_hash": "0x623ef97874ce9a46d3945bd80f5b773c2b34da41c8cca00a4872b95c763520e6",
       "explorer": "https://pudge.explorer.nervos.org/transaction/0x623ef97874ce9a46d3945bd80f5b773c2b34da41c8cca00a4872b95c763520e6",
-      "local_ckb": 2844.5,
-      "remote_ckb": 55.5
+      "local_ckb": 2738.905,
+      "remote_ckb": 161.095
     },
     {
       "from": "fan3",
@@ -35,8 +35,18 @@
       "channel_outpoint": "0x5be9642ad10add5045953fe37fb373d9845a41d3288a3173571af6e2ac40e16700000000",
       "funding_tx_hash": "0x5be9642ad10add5045953fe37fb373d9845a41d3288a3173571af6e2ac40e167",
       "explorer": "https://pudge.explorer.nervos.org/transaction/0x5be9642ad10add5045953fe37fb373d9845a41d3288a3173571af6e2ac40e167",
-      "local_ckb": 2871.125,
-      "remote_ckb": 28.875
+      "local_ckb": 2765.615,
+      "remote_ckb": 134.385
+    },
+    {
+      "from": "hub",
+      "to": "organizer",
+      "channel_id": "0x1e588814c08cc35e9b10611964a2388fbf864f2e77304db4343f0b67fef375d5",
+      "channel_outpoint": "0x5baf23710e9f201231b130748d8a167d6b0f2b4aa983fdb94c7e60344b9deb6400000000",
+      "funding_tx_hash": "0x5baf23710e9f201231b130748d8a167d6b0f2b4aa983fdb94c7e60344b9deb64",
+      "explorer": "https://pudge.explorer.nervos.org/transaction/0x5baf23710e9f201231b130748d8a167d6b0f2b4aa983fdb94c7e60344b9deb64",
+      "local_ckb": 4900,
+      "remote_ckb": 0
     },
     {
       "from": "hub",
@@ -45,18 +55,8 @@
       "channel_outpoint": "0xdbb44d0fab6db3fd330d6ec9380210da54a0d43c883eac5514a2ab6c8e6cac6d00000000",
       "funding_tx_hash": "0xdbb44d0fab6db3fd330d6ec9380210da54a0d43c883eac5514a2ab6c8e6cac6d",
       "explorer": "https://pudge.explorer.nervos.org/transaction/0xdbb44d0fab6db3fd330d6ec9380210da54a0d43c883eac5514a2ab6c8e6cac6d",
-      "local_ckb": 9825,
-      "remote_ckb": 75
-    },
-    {
-      "from": "hub",
-      "to": "organizer",
-      "channel_id": "0xdc1bf2453b1e3460601997376e354727f342883c5b1db0d4fecb614d9440bbac",
-      "channel_outpoint": "0xded3bcc541d4cb40b13f5316c1ec147a2d8251ee59dc3fccf671e9284a2d341600000000",
-      "funding_tx_hash": "0xded3bcc541d4cb40b13f5316c1ec147a2d8251ee59dc3fccf671e9284a2d3416",
-      "explorer": "https://pudge.explorer.nervos.org/transaction/0xded3bcc541d4cb40b13f5316c1ec147a2d8251ee59dc3fccf671e9284a2d3416",
-      "local_ckb": 4750,
-      "remote_ckb": 150
+      "local_ckb": 9570,
+      "remote_ckb": 330
     }
   ]
 }

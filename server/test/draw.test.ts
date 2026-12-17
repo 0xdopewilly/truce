@@ -8,7 +8,10 @@ import { readFileSync } from "node:fs";
 import { ckbHash, drawOrder, listHash, type Hex } from "../src/hash.ts";
 
 // the copy of the rule that runs in the browser; needs web/'s packages (pnpm install in web/)
-const web = await import("../../web/lib/draw.ts").catch(() => null);
+// (the path is a variable so `tsc` here doesn't need web/'s packages)
+type DrawRule = { listHash(sorted: string[]): string; drawOrder(seed: string, hashes: string[]): { hash: string; score: string }[] };
+const WEB_RULE = "../../web/lib/draw.ts";
+const web = (await import(WEB_RULE).catch(() => null)) as DrawRule | null;
 const noWeb = !web && "install web/ dependencies to compare the browser's copy of the rule";
 
 /** A block hash read straight from a public CKB testnet node. */
