@@ -88,12 +88,12 @@ export default function Nav() {
           ))}
         </div>
 
-        <Link href="/b/live" className={s.board} aria-label={offline ? "Live node offline" : `Ballot ${bid}: draw in ${countdown}`}>
+        <Link href="/b/live" className={s.board} aria-label={offline ? "Live node offline" : !live ? "Finding the open ballot" : `Ballot ${bid}: draw in ${countdown}`}>
           <span className={s.live} aria-hidden="true" />
           <span className={s.boardTrack} aria-hidden="true">
             {[0, 1].map((k) => (
               <span key={k} className={s.boardRun}>
-                {offline ? <>LIVE NODE RESTING · EVERY PAST DRAW CAN BE RE-RUN ON VERIFY ·&nbsp;</> : <>BALLOT {bid} · {fmt(live?.locked ?? 0)} LOCKED · DRAW IN {countdown} · {city} · {live?.seats ?? 0} SEATS · {mode === "backup" ? "BACKUP MODE" : "CKB TESTNET"} ·&nbsp;</>}
+                {offline ? <>LIVE NODE RESTING · EVERY PAST DRAW CAN BE RE-RUN ON VERIFY ·&nbsp;</> : !live ? <>FINDING THE OPEN BALLOT · FIBER HOLD INVOICES · CKB TESTNET ·&nbsp;</> : <>BALLOT {bid} · {fmt(live?.locked ?? 0)} LOCKED · DRAW IN {countdown} · {city} · {live?.seats ?? 0} SEATS · {mode === "backup" ? "BACKUP MODE" : "CKB TESTNET"} ·&nbsp;</>}
               </span>
             ))}
           </span>

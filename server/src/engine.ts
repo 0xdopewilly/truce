@@ -224,6 +224,34 @@ export class Engine {
       if (p?.status === "Failed") await this.fail(e, `payer: ${p.failed_error ?? "failed"}`);
       else if (!p && now() - e.created_at > 20_000) await this.fail(e, "payment never started");
     }
+    if (now() - this.reconciledAt > 20_000) { this.reconciledAt = now(); await this.reconcile(); }
+  }
+
+  // A draw waits two minutes for every payer to confirm. If the network drops in that window, the settles and cancels
+  // still go through on Fiber but the entries stay "held" here. Read their real outcome later and put the record right.
+  private reconciledAt = 0;
+  private reconcileTries = new Map<string, number>();
+  private async reconcile() {
+    const late = db.prepare(`SELECT e.* FROM entries e JOIN ballots b ON b.id = e.ballot_id
+      WHERE e.status = 'held' AND b.status = 'drawn' AND b.drawn_at < ? AND b.drawn_at > ? ORDER BY b.drawn_at DESC LIMIT 80`)
+      .all(now() - 150_000, now() - 6 * 3600_000) as EntryRow[];
+    const touched = new Set<string>();
+    for (const e of late) {
+      // an entry Fiber can't place either way (its channel closed under it) is asked a few times, then left alone
+      const tries = (this.reconcileTries.get(e.id) ?? 0) + 1;
+      if (tries > 5) continue;
+      this.reconcileTries.set(e.id, tries);
+      const p = await this.fans[e.payer as Fan].getPayment(e.payment_hash).catch(() => null);
+      if (p?.status === "Success" && p.payment_preimage === e.preimage) update("entries", e.id, { status: "won", ticket: p.payment_preimage, done_at: now(), error: null });
+      else if (p?.status === "Failed") update("entries", e.id, { status: "released", done_at: now() });
+      else continue;
+      touched.add(e.ballot_id);
+    }
+    for (const id of touched) {
+      const n = (s: string) => (q.entriesWith.all(id, s) as EntryRow[]).length;
+      update("ballots", id, { released: n("released"), failures: n("held") + n("failed") });
+      console.log(`reconciled ballot ${id}: ${n("won")} won, ${n("released")} released, ${n("held") + n("failed")} unresolved`);
+    }
   }
 
   // ---------------------------------------------------------------- close + draw
