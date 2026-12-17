@@ -3,7 +3,7 @@ import s from "./landing.module.css";
 import ShotTrack from "@/components/motion/ShotTrack";
 import CountUp from "@/components/CountUp";
 import MagneticButton from "@/components/MagneticButton";
-import { LiveKicker, EnterLabel, Board, ProofLock, ProofBlock, ProofSettle, ProofRelease } from "@/components/landing/Live";
+import { LiveKicker, EnterButton, Board, ProofLock, ProofBlock, ProofSettle, ProofRelease } from "@/components/landing/Live";
 
 const FACTS = [
   { n: 964439, label: "people queued online for one BTS date in Jakarta. Two days sold out in about an hour.", src: "CNN Indonesia, Jun 2026", href: "https://www.cnnindonesia.com/hiburan/20260619120156-227-1370787/war-tiket-konser-bts-jakarta-day-3-antrean-tembus-960-ribu" },
@@ -28,7 +28,7 @@ export default function Home() {
             Enter a ballot and your money is locked, not spent. When the draw lands, winners pay in a second. Everyone else&rsquo;s money never moved.
           </p>
           <div className={s.ctas} data-reveal="rise" style={{ ["--d" as string]: "2.35s" }}>
-            <MagneticButton href="/b/live" className="btn btn-light"><EnterLabel /> <span className="arrow">→</span></MagneticButton>
+            <EnterButton className="btn btn-light" />
             <Link href="/how" className="btn btn-ghost">How the draw works</Link>
           </div>
         </div>

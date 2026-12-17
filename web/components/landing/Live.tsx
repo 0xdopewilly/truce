@@ -4,6 +4,7 @@ import { useMode } from "@/lib/mode";
 import { fmt, secs } from "@/lib/api";
 import LiveNumber from "@/components/LiveNumber";
 import LiveClock from "@/components/LiveClock";
+import MagneticButton from "@/components/MagneticButton";
 
 const city = (v?: string) => v?.split(",").pop()?.trim() ?? "";
 
@@ -17,6 +18,11 @@ export function LiveKicker() {
 export function EnterLabel() {
   const { live } = useSummary();
   return <>Enter Ballot {live?.id ?? ""}</>;
+}
+/** The hero's button goes straight to the open ballot once it's known (/b/live resolves it otherwise). */
+export function EnterButton({ className }: { className?: string }) {
+  const { live } = useSummary();
+  return <MagneticButton href={live ? `/b/${live.id}` : "/b/live"} className={className}><EnterLabel /> <span className="arrow">→</span></MagneticButton>;
 }
 export function Board({ cls }: { cls: { red: string } }) {
   const { live, stats } = useSummary();

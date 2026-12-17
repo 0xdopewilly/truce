@@ -26,7 +26,19 @@ export default function BallotFlow({ id }: { id: string }) {
   // "/b/live" resolves to whichever public ballot is open now
   useEffect(() => {
     if (id !== "live") return;
-    api<{ live: string }>("/ballots").then((r) => router.replace(`/b/${r.live}`)).catch(() => {});
+    // keep asking until the open ballot is known: a slow or dropped answer must not strand the page here
+    let stop = false;
+    void (async () => {
+      for (let tries = 1; !stop; tries++) {
+        try {
+          const r = await api<{ live?: string; ballots?: Ballot[] }>("/ballots");
+          const to = r.live ?? r.ballots?.find((b) => b.status === "open")?.id;
+          if (to && !stop) { router.replace(`/b/${to}`); return; }
+        } catch {}
+        await new Promise((res) => setTimeout(res, Math.min(4000, 700 * tries)));
+      }
+    })();
+    return () => { stop = true; };
   }, [id, router]);
   if (id === "live") return <main className={s.wrap}><section className={s.panel}><p className={s.where}>Finding the open ballot…</p></section></main>;
   return <Flow id={id} />;
