@@ -54,7 +54,10 @@ export const q = {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'issued', ?)`),
   nextN: db.prepare("SELECT COALESCE(MAX(n), 0) + 1 AS n FROM entries WHERE ballot_id = ?"),
   counts: db.prepare("SELECT status, COUNT(*) AS c FROM entries WHERE ballot_id = ? GROUP BY status"),
-  inflight: db.prepare("SELECT COUNT(*) AS c FROM entries WHERE status IN ('issued', 'held')"),
+  // holds of ballots still open or drawing; a drawn ballot's leftovers are the reconcile loop's job, and a hold
+  // stranded on a channel that was force-closed takes no room on the channels in use
+  inflight: db.prepare(`SELECT COUNT(*) AS c FROM entries e JOIN ballots b ON b.id = e.ballot_id
+    WHERE e.status IN ('issued', 'held') AND b.status <> 'drawn'`),
   totals: db.prepare(`SELECT
       (SELECT COUNT(*) FROM entries WHERE status IN ('held','won','released')) AS locked,
       (SELECT COUNT(*) FROM entries WHERE status = 'won') AS won,

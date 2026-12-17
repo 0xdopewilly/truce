@@ -87,10 +87,12 @@ export class Engine {
 
   private async loadRoutes() {
     const ready = (c: Channel) => c.state.state_name === "ChannelReady";
-    const org = (await this.hub.listChannels({ pubkey: this.pk.organizer })).filter(ready).map((c) => c.channel_outpoint!);
+    // a channel carries at most 125 holds; leave out one that stranded holds have nearly filled
+    const room = (c: Channel) => ready(c) && c.pending_tlcs.length < 110;
+    const org = (await this.hub.listChannels({ pubkey: this.pk.organizer })).filter(room).map((c) => c.channel_outpoint!);
     const fans: Fan[] = [];
     for (const f of FANS) {
-      const c = (await this.fans[f].listChannels({ pubkey: this.pk.hub })).find(ready);
+      const c = (await this.fans[f].listChannels({ pubkey: this.pk.hub })).find(room);
       if (c) { this.fanChannel[f] = c.channel_outpoint!; fans.push(f); }
     }
     this.orgChannels = org;
@@ -228,29 +230,42 @@ export class Engine {
   }
 
   // A draw waits two minutes for every payer to confirm. If the network drops in that window, the settles and cancels
-  // still go through on Fiber but the entries stay "held" here. Read their real outcome later and put the record right.
+  // may not have reached Fiber, or may have gone through while the entries stayed "held" here. Finish what the draw
+  // started (settle the winners, cancel the rest) and read each payer's real outcome to put the record right.
   private reconciledAt = 0;
-  private reconcileTries = new Map<string, number>();
+  private reconcileTries = new Map<string, { n: number; at: number }>();
   private async reconcile() {
     const late = db.prepare(`SELECT e.* FROM entries e JOIN ballots b ON b.id = e.ballot_id
-      WHERE e.status = 'held' AND b.status = 'drawn' AND b.drawn_at < ? AND b.drawn_at > ? ORDER BY b.drawn_at DESC LIMIT 80`)
-      .all(now() - 150_000, now() - 6 * 3600_000) as EntryRow[];
+      WHERE e.status = 'held' AND b.status = 'drawn' AND b.drawn_at < ? AND b.drawn_at > ? ORDER BY b.drawn_at DESC LIMIT 120`)
+      .all(now() - 150_000, now() - 24 * 3600_000) as EntryRow[];
     const touched = new Set<string>();
     for (const e of late) {
-      // an entry Fiber can't place either way (its channel closed under it) is asked a few times, then left alone
-      const tries = (this.reconcileTries.get(e.id) ?? 0) + 1;
-      if (tries > 5) continue;
-      this.reconcileTries.set(e.id, tries);
+      // ask often at first, then every five minutes: a hold on a force-closed channel can take hours to settle on chain
+      const t = this.reconcileTries.get(e.id) ?? { n: 0, at: 0 };
+      if (t.n >= 5 && now() - t.at < 300_000) continue;
+      this.reconcileTries.set(e.id, { n: t.n + 1, at: now() });
+      // a settle or cancel is sent at most three times: on a force-closed channel the invoice stays "Received" until
+      // the hold resolves on chain, and asking again changes nothing
+      if (e.rank != null && t.n < 3) {
+        const inv = await this.org.getInvoice(e.payment_hash).catch(() => null);
+        if (inv?.status === "Received") {
+          const won = e.rank < this.ballot(e.ballot_id)!.seats;
+          await (won ? this.org.settleInvoice(e.payment_hash, e.preimage) : this.org.cancelInvoice(e.payment_hash))
+            .then(() => console.log(`reconcile: ${won ? "settled" : "cancelled"} ballot ${e.ballot_id} entry ${e.n}`))
+            .catch((x) => console.error(`reconcile ${won ? "settle" : "cancel"} ${e.ballot_id}/${e.n}:`, x.message));
+        }
+      }
       const p = await this.fans[e.payer as Fan].getPayment(e.payment_hash).catch(() => null);
       if (p?.status === "Success" && p.payment_preimage === e.preimage) update("entries", e.id, { status: "won", ticket: p.payment_preimage, done_at: now(), error: null });
-      else if (p?.status === "Failed") update("entries", e.id, { status: "released", done_at: now() });
+      else if (p?.status === "Failed") update("entries", e.id, { status: e.rank != null && e.rank < this.ballot(e.ballot_id)!.seats ? "failed" : "released", done_at: now(), error: e.rank != null && e.rank < this.ballot(e.ballot_id)!.seats ? "drawn, but the settle never reached the payer" : null });
       else continue;
       touched.add(e.ballot_id);
     }
     for (const id of touched) {
       const n = (s: string) => (q.entriesWith.all(id, s) as EntryRow[]).length;
-      update("ballots", id, { released: n("released"), failures: n("held") + n("failed") });
-      console.log(`reconciled ballot ${id}: ${n("won")} won, ${n("released")} released, ${n("held") + n("failed")} unresolved`);
+      const ranked = (q.entriesOf.all(id) as EntryRow[]).filter((e) => e.rank != null);
+      update("ballots", id, { released: n("released"), failures: ranked.filter((e) => e.status === "held" || e.status === "failed").length });
+      console.log(`reconciled ballot ${id}: ${n("won")} won, ${n("released")} released, ${n("held")} still open`);
     }
   }
 

@@ -149,7 +149,7 @@ function Flow({ id }: { id: string }) {
             <ol className={s.steps}>
               <li><b>1</b>Your {b.price} CKB is locked in a Fiber hold. Not paid.</li>
               <li><b>2</b>When entries close, a CKB block that doesn&rsquo;t exist yet is named. Its hash picks {b.seats} winners.</li>
-              <li><b>3</b>Win and it pays in about a second. Lose and the hold is cancelled. Nothing to refund.</li>
+              <li><b>3</b>Win and it pays within seconds. Lose and the hold is cancelled. Nothing to refund.</li>
             </ol>
             <div className={s.actions}>
               <button className={`btn btn-light ${s.wide}`} onClick={enter} disabled={closingSoon}>{closingSoon ? "Closing… next ballot opens in a moment" : <>Lock {b.price} CKB to enter <span className="arrow">→</span></>}</button>
@@ -241,7 +241,7 @@ function Flow({ id }: { id: string }) {
             </dl>
             {me && <HoldOnChannel entryId={me.id} token={me.token} phase="released" price={entry.price} />}
             {b.status === "drawn" && b.releaseMs != null && (
-              <p className={s.compare}>A sneaker raffle that holds your card at entry gives losers their money back in <b>3–5 working days</b>. {backup ? <>Live on Fiber it takes about <b>a second</b>.</> : <>This one took <b className="led-n">{secs(b.releaseMs)}</b>.</>} <a href={RAFFLE_SRC} target="_blank" rel="noreferrer">Footpatrol&rsquo;s pre-auth&nbsp;FAQ&nbsp;↗</a></p>
+              <p className={s.compare}>A sneaker raffle that holds your card at entry gives losers their money back in <b>3–5 working days</b>. {backup ? <>Live on Fiber it takes <b>seconds</b>.</> : <>This one took <b className="led-n">{secs(b.releaseMs)}</b>.</>} <a href={RAFFLE_SRC} target="_blank" rel="noreferrer">Footpatrol&rsquo;s pre-auth&nbsp;FAQ&nbsp;↗</a></p>
             )}
             <div className={s.actionsRow}>
               <Link href="/b/live" className={`btn btn-light ${s.grow}`} onClick={again}>Try the next ballot</Link>

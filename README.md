@@ -26,7 +26,7 @@ Built on Fiber Network hold invoices, with every draw checkable on CKB.
 7. [How Truce uses Fiber](#how-truce-uses-fiber)
 8. [For judges](#for-judges)
 9. [Architecture](#architecture)
-10. [Run it yourself](#run-it-yourself)
+10. [Run it yourself](#run-it-yourself), and [tests](#tests)
 11. [API](#api)
 12. [FAQ](#faq)
 13. [Glossary](#glossary)
@@ -65,7 +65,7 @@ and petrol stations: slow to release, and only for people who have a card. **In 
 have a credit card** ([World Bank Findex 2025](https://api.worldbank.org/v2/country/IDN;NGA/indicator/fin10?source=28&format=json)),
 so "pre-authorise your card" isn't an answer for most fans in Lagos.
 
-**Truce is that first row on Fiber.** The hold is released in about a second, not days. No card is
+**Truce is that first row on Fiber.** The hold is released in seconds, not days. No card is
 needed. Anyone can check the draw. And the winning payment's secret is the ticket.
 
 **What Truce does not fix**, so nobody has to find it out:
@@ -80,17 +80,17 @@ needed. Anyone can check the draw. And the winning payment's secret is the ticke
 
 ## The idea, in plain words
 
-> Truce works like a hotel holding a deposit on your card, with three differences. The hold is released in about
-> a second, not a week. The proof that you won *is* your ticket. Anyone can check that the draw was fair.
+> Truce works like a hotel holding a deposit on your card, with three differences. The hold is released in
+> seconds, not a week. The proof that you won *is* your ticket. Anyone can check that the draw was fair.
 
 1. **You enter by locking the ticket price.** Your money moves into a hold. You can't spend it elsewhere,
    which proves you can pay, but it **has not been paid**. It is still yours.
 2. **Entries close.** Truce publishes a fingerprint of the full entry list, then names a future CKB
    block, one that doesn't exist yet, to pick the winners.
 3. **That block appears.** Its hash decides the order. Nobody could know it in advance, Truce included.
-4. **If you win**, the hold completes in under a second. The payment hands you a secret code, and that
+4. **If you win**, the hold completes within seconds. The payment hands you a secret code, and that
    code is your ticket.
-5. **If you don't**, the hold is cancelled in about a second. Your money never moved, so there is
+5. **If you don't**, the hold is cancelled within seconds. Your money never moved, so there is
    **nothing to refund**.
 6. **Anyone can re-run the draw** in their browser and get exactly the same winners.
 
@@ -120,9 +120,9 @@ locked along (*fan → hub → organiser*), your payment hash, and a countdown.
 Under **On the channel**, the page reads your hold straight from the paying node every 2 seconds: the
 in-flight payment (TLC) that carries your payment hash, its amount (the price plus the hub's 0.1% fee, which
 is only paid if you win) and its status, `Committed`. When the hold is cancelled you watch it leave the
-channel. The channel totals count every hold on that demo wallet's channel, not only yours. (fan1 also
-still carries holds stranded when channels closed during a Dec 15 outage; nobody can take them, and they
-return when they expire.)
+channel. The channel totals count every hold on that demo wallet's channel, not only yours. (Some holds
+were stranded when channels force-closed during outages of this PC on Dec 15 and Dec 17; nobody can take
+them, and they resolve on chain.)
 Changed your mind? You can cancel the hold yourself while entries are still open.
 
 <img src="docs/img/locked.jpg" alt="Locked view: 25 CKB held, still yours, locked along fan1 → hub → organiser. On the channel, read from the node: your hold 25.025 CKB, TLC #4228, status Committed." width="100%">
@@ -136,7 +136,7 @@ CKB tip + 3. The page shows the chain catching up, block by block.
 
 ### 4a. You won: the secret is your ticket
 
-Winners are settled in under a second (**0.84 s** in this run). The payment's secret comes back to your
+Winners are settled within seconds (**0.84 s** in this run). The payment's secret comes back to your
 wallet. That secret is the ticket, shown on the holographic TRUCE ticket with your seat.
 
 <img src="docs/img/won.jpg" alt="Won view: 'Your light was picked.' Paid in 0.84 s, seat SEC A · ROW 01 · SEAT 02, with the 3D TRUCE ticket" width="100%">
@@ -147,7 +147,7 @@ Press **Show at the gate** to get the QR code a door scanner reads:
 
 ### 4b. You didn't win: nothing to refund
 
-Your hold is cancelled about a second after the draw, and the channel readout shows your TLC leaving.
+Your hold is cancelled within seconds of the draw, and the channel readout shows your TLC leaving.
 You paid nothing, not even a fee. The page puts that next to what a card raffle does: up to 3–5 working
 days for the same hold to drop.
 
@@ -214,7 +214,7 @@ A normal Fiber payment is instant and final. A **hold invoice** adds a pause:
   back to the fan.
 
 A ballot entry needs exactly this. The money is committed but not spent, and it's released to the
-right person in a second.
+right person within seconds.
 
 ### The whole flow
 
@@ -277,7 +277,7 @@ our own testnet nodes after a long outage). Truce's answer for long sales, **des
 2. **Lock in the last hour.** In the final hour before the draw, every applicant gets a hold invoice to pay.
    Applications that don't lock by the close are dropped.
 3. **Draw as now.** The list fingerprint is published at close, a future block is named, and the holds
-   settle or cancel in a second.
+   settle or cancel within seconds.
 
 Fans then prove they can pay at the last moment, not weeks earlier, and no hold ever lives longer than
 an hour plus the draw.
@@ -322,19 +322,25 @@ The video shows the live Fiber run: real hold invoices, settles and cancels on t
 
 ## Live numbers
 
-At Dec 15, 21:45 UTC (live values at [`/api/stats`](https://truce-ballot.vercel.app/api/stats)):
+At Dec 17, 21:00 UTC, after three days of a public ballot every 3 minutes (live values at
+[`/api/stats`](https://truce-ballot.vercel.app/api/stats)):
 
 | | |
 |---|---|
-| Draws run | **253** |
-| Holds placed on Fiber testnet | **10,773** |
-| Winners paid | **2,904** |
-| Holds cancelled (losers, nothing paid) | **7,728** |
-| Refunds owed | **0** |
-| Median time to lock an entry | **0.17 s** |
-| Median time to settle every winner of a draw | **0.92 s** |
-| Median time to cancel every losing hold | **1.14 s** |
-| Entries that failed to lock (nothing moved) | **324**, 303 of them in one hour on Dec 15 while channels were reopened after an outage, and none since |
+| Draws run | **703** |
+| Holds placed on Fiber testnet | **30,601** |
+| Winners paid | **8,148** |
+| Holds cancelled (losers, nothing paid) | **22,274** |
+| Refunds owed | **0** (a losing entry is never paid, so there is nothing to refund) |
+| Time to lock an entry | median **0.13 s**, 95% within **0.21 s** |
+| Time until every winner of a draw is paid | median **0.62 s**, 95% of draws within **2.0 s**, 99% within 10 s |
+| Time until every losing hold is cancelled | median **0.79 s**, 95% of draws within **2.5 s**, 99% within 10 s |
+| Entries that failed to lock (nothing moved) | **349**: 303 in one hour on Dec 15 while channels were reopened after an outage, 21 on Dec 14 while tuning expiry deltas, 16 on Dec 17 when this PC lost its network, 9 others |
+
+The slowest 1% of draws all fell inside those outages. When the PC that hosts the nodes lost its network on
+Dec 17, two channels were force-closed with holds on them, and two draws (#711, #712) finished on chain
+instead of in seconds. The engine now finishes a cut-off draw by itself: it re-sends the settles and cancels the
+draw started and reads each payer's real outcome (`reconcile()` in `server/src/engine.ts`).
 
 Before the public demo, a stress test locked **250 entries at once in 4.7 s with zero failures**. Run
 logs are in `fiber/runs/`.
@@ -377,7 +383,7 @@ How Truce maps to each judging criterion:
 | **Functional completeness** | The full loop is live: enter → hold → close → public seed → settle or cancel → ticket → gate → verify. Organisers can create their own ballots from [/organise](https://truce-ballot.vercel.app/organise). [Try it in 4 minutes](#try-it-in-4-minutes). |
 | **User flow and experience** | One button to enter, and every state explained on screen (locked, waiting for the block, won, released). Fans can cancel their own hold, and every page works on a phone. [Screenshots](#try-it-in-4-minutes). |
 | **Relevance to Fiber and CKB** | Hold invoices are the product, not a payment add-on. Settle and cancel decide the ballot, the preimage is the ticket, and a CKB block hash is the seed. [How Truce uses Fiber](#how-truce-uses-fiber). |
-| **Technical soundness** | Pinned routes, the TLC cap handled, real timings, zero failures since the channels were rebalanced, and a watchdog. The draw can be checked independently. [Live numbers](#live-numbers), [`fiber/NOTES.md`](fiber/NOTES.md). |
+| **Technical soundness** | Pinned routes, the TLC cap handled, real timings across 700+ draws, a watchdog, and a reconcile loop that finishes a draw an outage cut off. Tests replay two real testnet draws rank by rank and re-read their seeds from a public CKB node; CI runs them on every push and daily. The draw can be checked independently. [Live numbers](#live-numbers), [Tests](#tests), [`fiber/NOTES.md`](fiber/NOTES.md). |
 | **User friendliness** | Plain words throughout ("locked, not spent"), no wallet set-up for the demo, and a QR ticket. |
 | **Market viability** | Sellers already run this exact model on cards (Nike draws and sneaker raffles hold your card at entry) and live with its costs: days-long releases and card-only access. Ballots are mainstream (500 million FIFA 2026 requests). Business model: a small fee per ticket drawn; losing entries cost no one anything. [The problem](#the-problem). |
 | **Documentation quality** | This README, [`fiber/NOTES.md`](fiber/NOTES.md) (node setup, RPC payloads, timing rules) and comments in the code. |
@@ -420,7 +426,7 @@ those, so the hosted site only polls. Rate limits count each visitor's real IP, 
 
 ## Run it yourself
 
-**You need:** Node 22.5+ (for `node:sqlite`), pnpm, Python 3, the `fnn` v0.10.1 release binary in
+**You need:** Node 22.13+ (for `node:sqlite`; we run 24), pnpm, Python 3, the `fnn` v0.10.1 release binary in
 `fiber/bin/`, and testnet CKB. The faucet is free, and its API needs no captcha.
 
 ```bash
@@ -438,18 +444,32 @@ scripts/nodes.sh status                     # all five should show their channel
 cd ../server && pnpm install
 ROLL_MS=180000 npx tsx src/server.ts
 
-# 3) The site on :3000, forwarding /api to the API
+# 3) The site on :3210, forwarding /api to the API
 cd ../web && pnpm install && pnpm build
 TRUCE_API=http://127.0.0.1:8740 pnpm start
 ```
 
-Open http://localhost:3000 and enter the live ballot. To check that Fiber works on its own, without the
+Open http://localhost:3210 and enter the live ballot. To check that Fiber works on its own, without the
 site, run `npx tsx scripts/spike-hold.ts fan1 10` in `fiber/`. It pays two hold invoices, settles one and
 cancels the other.
 
 To keep everything running unattended, schedule `ops/keepalive.sh` every few minutes with cron. It
 restarts any node, the API or the tunnel that stops, and if the tunnel's address changes it points the
 Vercel site at the new one. Run `ops/keepalive.sh status` to see what's up.
+
+### Tests
+
+```bash
+cd server && pnpm test        # draw rule, list fingerprint and gate; offline
+CKB_RPC=1 pnpm test           # also reads each draw block's hash from a public CKB testnet node
+```
+
+The draw tests replay two real ballots recorded on testnet: **#676** (the one in the demo video) and **#685**
+(run from the organiser desk). From the published entry list and the block hash alone, the list fingerprint,
+every rank and the set of winners must come out exactly as Fiber paid them, and the browser's copy of the rule
+on /verify must agree with the server's. The gate tests check that a ticket admits once, and that a losing
+entry's secret, an unknown secret or the public payment hash never get in. CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
+runs them, the type checks and the site build on every push and once a day.
 
 ## API
 
@@ -509,7 +529,7 @@ though, so this alone doesn't stop a determined buyer. A real launch would cap e
 Sneaker raffles already do exactly that, and losers wait up to 3–5 working days for the hold to drop
 ([Footpatrol](https://blog.footpatrol.com/footpatrol-launches-how-does-pre-auth-work)). It also needs a card,
 which most fans in Nigeria don't have (3.2% of adults hold a credit card), and nobody can check the draw.
-A Fiber hold is released in about a second, and the proof of payment doubles as the ticket.
+A Fiber hold is released within seconds, and the proof of payment doubles as the ticket.
 
 **How big can a ballot be?**
 One channel carries at most 125 holds at once, so capacity grows with the organiser's inbound channels:
@@ -554,4 +574,5 @@ its hold invoice paid, so a phone wallet or a hosted Lightning-style service (LS
 ---
 
 <sub>Keys and node stores are gitignored. The 64-hex values in the committed node configs are public
-script hashes. Truce is an entry to the Nervos "Show Me the Use Case" Fiber hackathon (December 2026).</sub>
+script hashes. Truce is an entry to the Nervos "Show Me the Use Case" Fiber hackathon (December 2026).
+MIT licensed, see [LICENSE](LICENSE).</sub>

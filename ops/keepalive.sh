@@ -45,6 +45,12 @@ fi
 if ok "$API_LOCAL" 6; then clear_strikes api
 elif [[ $(strikes api) -ge 2 ]] || ! ss -ltn | grep -q ':8740 '; then
   log "api down, (re)starting"; stop api
+  # a hung API can outlive stop(): free the port before starting a new one, or the new one dies on EADDRINUSE
+  for _ in $(seq 1 15); do ss -ltn | grep -q '127.0.0.1:8740 ' || break; sleep 1; done
+  if ss -ltnp 2>/dev/null | grep -q '127.0.0.1:8740 '; then
+    pid=$(ss -ltnp 2>/dev/null | grep '127.0.0.1:8740 ' | grep -oE 'pid=[0-9]+' | head -n 1 | cut -d= -f2)
+    [[ -n "$pid" ]] && { log "port 8740 still held by pid $pid, killing it"; kill -KILL "$pid" 2>/dev/null; sleep 1; }
+  fi
   ( cd "$ROOT/server" || exit 1; ROLL_MS="${ROLL_MS:-180000}" setsid nohup node_modules/.bin/tsx src/server.ts >>"$RUN/api.log" 2>&1 9>&- & echo $! >"$RUN/api.pid" )
   for _ in $(seq 1 40); do ok "$API_LOCAL" 2 && break; sleep 1; done
   clear_strikes api

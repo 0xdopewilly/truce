@@ -11,8 +11,8 @@ const STEPS = [
     <>When entries close, Truce publishes every entry&rsquo;s payment hash, sorted, and names a CKB block a few minutes in the future. That block doesn&rsquo;t exist yet, so nobody, including us, knows the seed while the list can still change.</>],
   ["Draw", "One block hash decides, and anyone can redo it.",
     <>When the block is mined, every entry gets a score: <code>hash(block hash ‖ entry hash)</code>. The lowest scores win, one per seat. Run it yourself on the Verify page with the published list and the block from any CKB explorer, and you get the same seats.</>],
-  ["Settle", "Winners pay in about a second. Everyone else is released.",
-    <>For every winner the organiser&rsquo;s node calls <code>settle_invoice</code>, which reveals the secret and completes the payment in well under a second. Every other hold gets <code>cancel_invoice</code>, and the money is spendable again at once. Nothing was paid, so there is nothing to refund.</>],
+  ["Settle", "Winners pay within seconds. Everyone else is released.",
+    <>For every winner the organiser&rsquo;s node calls <code>settle_invoice</code>, which reveals the secret and completes the payment, usually in under a second. Every other hold gets <code>cancel_invoice</code>, and the money is spendable again at once. Nothing was paid, so there is nothing to refund.</>],
   ["Admit", "The secret is the ticket.",
     <>Your wallet learns the payment&rsquo;s secret the moment it settles. At the gate, the scanner hashes it and checks it against the winners list. It works once. A screenshot shared with a friend gets one of you in, not both.</>],
 ];

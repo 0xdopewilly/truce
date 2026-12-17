@@ -7,7 +7,7 @@ import { LiveKicker, EnterButton, Board, ProofLock, ProofBlock, ProofSettle, Pro
 
 const FACTS = [
   { n: 964439, label: "people queued online for one BTS date in Jakarta. Two days sold out in about an hour.", src: "CNN Indonesia, Jun 2026", href: "https://www.cnnindonesia.com/hiburan/20260619120156-227-1370787/war-tiket-konser-bts-jakarta-day-3-antrean-tembus-960-ribu" },
-  { n: 5, label: "working days, at worst, before a losing raffle entry gets its card hold back. On Fiber it takes about a second.", src: "Footpatrol, pre-auth FAQ", href: "https://blog.footpatrol.com/footpatrol-launches-how-does-pre-auth-work" },
+  { n: 5, label: "working days, at worst, before a losing raffle entry gets its card hold back. On Fiber it takes seconds.", src: "Footpatrol, pre-auth FAQ", href: "https://blog.footpatrol.com/footpatrol-launches-how-does-pre-auth-work" },
   { n: 246407, label: "tickets bought by five brokers using 6,345 accounts, per the FTC's case against Ticketmaster.", src: "FTC, 2025", href: "https://www.ftc.gov/node/299426" },
   { n: 3.2, suffix: "%", dp: 1, label: "of adults in Nigeria have a credit card, so “pre-authorise your card” isn't an answer.", src: "World Bank Findex 2025", href: "https://api.worldbank.org/v2/country/IDN;NGA/indicator/fin10?source=28&format=json" },
 ];
@@ -25,7 +25,7 @@ export default function Home() {
         </div>
         <div className={s.heroCopy}>
           <p className={s.lede} data-reveal="rise" style={{ ["--d" as string]: "2.2s" }}>
-            Enter a ballot and your money is locked, not spent. When the draw lands, winners pay in a second. Everyone else&rsquo;s money never moved.
+            Enter a ballot and your money is locked, not spent. When the draw lands, winners pay within seconds. Everyone else&rsquo;s money never moved.
           </p>
           <div className={s.ctas} data-reveal="rise" style={{ ["--d" as string]: "2.35s" }}>
             <EnterButton className="btn btn-light" />
@@ -67,7 +67,7 @@ export default function Home() {
       <section className={s.beat} data-shot="win">
         <div className={s.beatCopy}>
           <span className={s.idx}>03</span>
-          <h2 className={`display ${s.h2}`} data-reveal="light">Drawn?<br />Paid in a second.</h2>
+          <h2 className={`display ${s.h2}`} data-reveal="light">Drawn?<br />Paid in seconds.</h2>
           <p data-reveal="rise" style={{ ["--d" as string]: "200ms" }}>
             Winning entries settle over Fiber the moment the draw lands. Settling reveals a secret that only the winner&rsquo;s payment unlocks,
             and that secret is your ticket. Show it at the gate: it opens the door once, for one person.

@@ -1,0 +1,396 @@
+{
+ "ballot": "676",
+ "kind": "rolling",
+ "title": "The Lowland Choir",
+ "seats": 12,
+ "drawBlock": 23416921,
+ "seed": "0x8c69faa063cedc69adeced1db413fc1c748d246b1f4b6002ae9436d8cfedbd89",
+ "listHash": "0xf4dbeac693a203e79694291eaa266c4e76953ea44b409b1f7bd7d82e048833e4",
+ "entries": [
+  {
+   "n": 15,
+   "paymentHash": "0x06fb5dd89ed18ed91cc094d00420e0df2478e557d7c8fe8686ab97d97a9c4077",
+   "outcome": "cancelled",
+   "rank": 50,
+   "seat": null
+  },
+  {
+   "n": 32,
+   "paymentHash": "0x0773900cc83ecfcf46a805070e175dfa25268fcccf0a5fad9e9350f81d330ed7",
+   "outcome": "paid",
+   "rank": 11,
+   "seat": "SEC A \u00b7 ROW 02 \u00b7 SEAT 02"
+  },
+  {
+   "n": 43,
+   "paymentHash": "0x09f41be41e061f932edbe49ec3f27fa6f55d2625ff4a42b6859200259a4e1019",
+   "outcome": "cancelled",
+   "rank": 51,
+   "seat": null
+  },
+  {
+   "n": 7,
+   "paymentHash": "0x0c977caf3a2be6f783c6a8cdff5ae103270770c56cd65e72e44c06386adde16e",
+   "outcome": "paid",
+   "rank": 3,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 04"
+  },
+  {
+   "n": 51,
+   "paymentHash": "0x0d77d32d37ec25ff258fea4db20040688e514d1e953f969603be7ead9f77f9eb",
+   "outcome": "paid",
+   "rank": 5,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 06"
+  },
+  {
+   "n": 2,
+   "paymentHash": "0x2477b7fd2d46e09949771248343a462d9372fc330c303cbeb86f53bdeb1462b1",
+   "outcome": "cancelled",
+   "rank": 17,
+   "seat": null
+  },
+  {
+   "n": 54,
+   "paymentHash": "0x2813b2f4bbe13e2cb0cd3326a9acd342a5178ace5cfb7bdf2a5883d82e766e83",
+   "outcome": "cancelled",
+   "rank": 52,
+   "seat": null
+  },
+  {
+   "n": 37,
+   "paymentHash": "0x2cc8462f8dc6cb7fd6ba19e6da1e8284ca979d7884d7aa5a285066e590cb7d6e",
+   "outcome": "cancelled",
+   "rank": 25,
+   "seat": null
+  },
+  {
+   "n": 18,
+   "paymentHash": "0x2efa6e90ad4aa4be99ac13cfcf0e8eb5441984ba6fa8889245c3cb23f5cb35b2",
+   "outcome": "cancelled",
+   "rank": 31,
+   "seat": null
+  },
+  {
+   "n": 45,
+   "paymentHash": "0x3391642122fae784aa57741937366b3698ba70fdf097f80b69025c72202f521e",
+   "outcome": "paid",
+   "rank": 1,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 02"
+  },
+  {
+   "n": 33,
+   "paymentHash": "0x3feb57f8588c7b348373d3adcd26d9ef9321cb23e1acf46f5515e9d6427e4a34",
+   "outcome": "cancelled",
+   "rank": 30,
+   "seat": null
+  },
+  {
+   "n": 48,
+   "paymentHash": "0x442eea0b4a68d61a10079541d42f66c6d4f2ff576df6636e3392c6a8ef514206",
+   "outcome": "cancelled",
+   "rank": 29,
+   "seat": null
+  },
+  {
+   "n": 17,
+   "paymentHash": "0x4722e1c5cbea8f0146a756dfef842f240ba02b4893f01717ea6fee10fe99d504",
+   "outcome": "cancelled",
+   "rank": 32,
+   "seat": null
+  },
+  {
+   "n": 34,
+   "paymentHash": "0x4905591e14faa2619b0a5ba5e9df349b0b83ff7a4382cb4f254528dfbcc147c1",
+   "outcome": "cancelled",
+   "rank": 47,
+   "seat": null
+  },
+  {
+   "n": 9,
+   "paymentHash": "0x4df77be9fcdb2d69cc24e7ca18d9cb3da93e710eac439998f127a595e724efdc",
+   "outcome": "cancelled",
+   "rank": 42,
+   "seat": null
+  },
+  {
+   "n": 11,
+   "paymentHash": "0x5040e4de56f041577e55071799c163a0d102e8fc08499923d19b71b134887d2c",
+   "outcome": "cancelled",
+   "rank": 38,
+   "seat": null
+  },
+  {
+   "n": 20,
+   "paymentHash": "0x568a4280913cb16a7ae8917094df15ad52cf68579e6121c1d3ea3a9ac4c65175",
+   "outcome": "paid",
+   "rank": 10,
+   "seat": "SEC A \u00b7 ROW 02 \u00b7 SEAT 01"
+  },
+  {
+   "n": 1,
+   "paymentHash": "0x5963c28455897e4ef3dbb9bc3781b6fd74e6d1f74222c42f52e5fbee16a9097e",
+   "outcome": "paid",
+   "rank": 2,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 03"
+  },
+  {
+   "n": 14,
+   "paymentHash": "0x5fdc545260173b33df87c6bb26117c73c79f2a544d15011fa4923269ffe1524e",
+   "outcome": "cancelled",
+   "rank": 53,
+   "seat": null
+  },
+  {
+   "n": 23,
+   "paymentHash": "0x6bb2f8edcdc097609705cb32456e6748ccade565a058e8355dd2914f7d4bce7d",
+   "outcome": "paid",
+   "rank": 9,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 10"
+  },
+  {
+   "n": 49,
+   "paymentHash": "0x6d05e26fcdd4a8ca1024ed1026a731897f14e0b44ab83b5d23dc98528a4dbb30",
+   "outcome": "cancelled",
+   "rank": 37,
+   "seat": null
+  },
+  {
+   "n": 52,
+   "paymentHash": "0x6f911c230ecd0e3a04ee1ceae28b5558cdecb7039860146adf9d0c56759d9eaf",
+   "outcome": "cancelled",
+   "rank": 48,
+   "seat": null
+  },
+  {
+   "n": 25,
+   "paymentHash": "0x70f717ea08fef15a722d0d68d0f18866cd11fb5232650c1702ed8c9261e54b55",
+   "outcome": "cancelled",
+   "rank": 15,
+   "seat": null
+  },
+  {
+   "n": 10,
+   "paymentHash": "0x73f5981a6a15c4f96253d27107597b9ec35ebf55b762f9f7daa9703a9116e943",
+   "outcome": "cancelled",
+   "rank": 46,
+   "seat": null
+  },
+  {
+   "n": 13,
+   "paymentHash": "0x74d119779b0881c61c49e9613265fdc2475e84482efc4133fde1494c9ebdce61",
+   "outcome": "cancelled",
+   "rank": 27,
+   "seat": null
+  },
+  {
+   "n": 46,
+   "paymentHash": "0x7c8cc3b80620796e30964b94cd3720439eee7bf734562464ed1a5d159aea0550",
+   "outcome": "cancelled",
+   "rank": 35,
+   "seat": null
+  },
+  {
+   "n": 39,
+   "paymentHash": "0x9034ad4008851ade349aed9649d8dce9814bd6fccb8959c28c058e40b33b9f06",
+   "outcome": "cancelled",
+   "rank": 41,
+   "seat": null
+  },
+  {
+   "n": 5,
+   "paymentHash": "0x90bf924ff3633e4a8adff71c9312551ace796f686dfe71daab1247f17a28a585",
+   "outcome": "cancelled",
+   "rank": 14,
+   "seat": null
+  },
+  {
+   "n": 53,
+   "paymentHash": "0x98dddd6b226e63dc1e64b2e7f3abe511466f6bb08a15db7b77bed7c9592c687e",
+   "outcome": "cancelled",
+   "rank": 19,
+   "seat": null
+  },
+  {
+   "n": 19,
+   "paymentHash": "0x9aed3e85c4d3be897440d6c563db6db65726a756ef1fee9e8a311cd71d1b7e3d",
+   "outcome": "paid",
+   "rank": 6,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 07"
+  },
+  {
+   "n": 8,
+   "paymentHash": "0x9c063039479457727c4e04bd6e5efe1dcb46253172aa9b3c925402164097a308",
+   "outcome": "paid",
+   "rank": 7,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 08"
+  },
+  {
+   "n": 12,
+   "paymentHash": "0x9c5f1bc56c081f816da722b8a2fa367d04b6667acaaddcbaae3671d5c4d3a142",
+   "outcome": "cancelled",
+   "rank": 16,
+   "seat": null
+  },
+  {
+   "n": 35,
+   "paymentHash": "0xa7b264d1e7d56bef6c39560b95d306caca1dafef4c627c05c52d767554abd898",
+   "outcome": "cancelled",
+   "rank": 36,
+   "seat": null
+  },
+  {
+   "n": 26,
+   "paymentHash": "0xab06d852026c21512a2063f5d89bc30d0d2d2aea2347cf3a8324ce098128cde8",
+   "outcome": "cancelled",
+   "rank": 34,
+   "seat": null
+  },
+  {
+   "n": 47,
+   "paymentHash": "0xaf31c1ff7dbc2d77c280e646fc5e86344bf0b6fe190e14d39b167377c154f34d",
+   "outcome": "cancelled",
+   "rank": 23,
+   "seat": null
+  },
+  {
+   "n": 36,
+   "paymentHash": "0xb0f9bdc91446aa8ab4a8d43ccb595783285762393b4b1c0f192773a1ac7dfb66",
+   "outcome": "cancelled",
+   "rank": 24,
+   "seat": null
+  },
+  {
+   "n": 16,
+   "paymentHash": "0xb1f5e71db39e133d9c470834c0de147ff92374c0dc415f2bc44fbdc0b88f50b0",
+   "outcome": "cancelled",
+   "rank": 28,
+   "seat": null
+  },
+  {
+   "n": 50,
+   "paymentHash": "0xb682f8ffef6d4ec0e09c681ec822bf34bcc4c390958f03f71c73024d018c907c",
+   "outcome": "cancelled",
+   "rank": 22,
+   "seat": null
+  },
+  {
+   "n": 31,
+   "paymentHash": "0xb85b5930fec803951d73d6f60d3b674cadea81db6e7937bf3b674a4f3d438754",
+   "outcome": "cancelled",
+   "rank": 40,
+   "seat": null
+  },
+  {
+   "n": 40,
+   "paymentHash": "0xb97e4dfc77734985cfc125d30e3301cb64a7a021c066bf728ecb6188d56fa504",
+   "outcome": "paid",
+   "rank": 0,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 01"
+  },
+  {
+   "n": 21,
+   "paymentHash": "0xc742c96b6995a4242864db5f8fc8677d0fcb6e9646c5764786aa9927c46c70e0",
+   "outcome": "cancelled",
+   "rank": 45,
+   "seat": null
+  },
+  {
+   "n": 4,
+   "paymentHash": "0xc8554bdd0079f513cddd218913c72cf4ef3ff213277791f8a8a976c062ae637d",
+   "outcome": "paid",
+   "rank": 8,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 09"
+  },
+  {
+   "n": 27,
+   "paymentHash": "0xcf6f37827f0c28b88a937f0e6247ba990ddce8fec9c050b9d336b2d9c18e84c8",
+   "outcome": "cancelled",
+   "rank": 33,
+   "seat": null
+  },
+  {
+   "n": 3,
+   "paymentHash": "0xd05773eba5cb921a04611c5b7187eb6b32d4b28c87608d82494b64230a2a7512",
+   "outcome": "cancelled",
+   "rank": 26,
+   "seat": null
+  },
+  {
+   "n": 42,
+   "paymentHash": "0xd36bb9051bfae6dc1cccd96fedd17af0e42c8be44751aba9a79938f5e17611b9",
+   "outcome": "cancelled",
+   "rank": 18,
+   "seat": null
+  },
+  {
+   "n": 38,
+   "paymentHash": "0xd581473e250c50c1a79d773e4055b83ffffc6769159fe07d988bb54cc7ec7f4c",
+   "outcome": "cancelled",
+   "rank": 21,
+   "seat": null
+  },
+  {
+   "n": 6,
+   "paymentHash": "0xdc7174732fcd2e819c54d6905b9ea7928768a6ef4aaec8147ba544110793f935",
+   "outcome": "cancelled",
+   "rank": 13,
+   "seat": null
+  },
+  {
+   "n": 28,
+   "paymentHash": "0xddec7528e17b30b72ae6dfe305555414ae6e7215557aaa47bc0f602f8dfe35ad",
+   "outcome": "cancelled",
+   "rank": 44,
+   "seat": null
+  },
+  {
+   "n": 44,
+   "paymentHash": "0xdf321508d9bbd5c7a8090c711b05d6e5a0c3858e74bfc2ef00197107b345f4b8",
+   "outcome": "cancelled",
+   "rank": 43,
+   "seat": null
+  },
+  {
+   "n": 29,
+   "paymentHash": "0xee0b21730799654362fc090412ee872dccdc7a7b5997fa0fdb5eadde4da3892b",
+   "outcome": "cancelled",
+   "rank": 49,
+   "seat": null
+  },
+  {
+   "n": 22,
+   "paymentHash": "0xf2ad6a57989717e78c432cb297d39688b1bdfcf24cb84c36ee0dd17a97f43d3f",
+   "outcome": "cancelled",
+   "rank": 20,
+   "seat": null
+  },
+  {
+   "n": 30,
+   "paymentHash": "0xf48870304924b420d233377c15b5f3532005074c46129ce1fc729efe8ebb8de8",
+   "outcome": "paid",
+   "rank": 4,
+   "seat": "SEC A \u00b7 ROW 01 \u00b7 SEAT 05"
+  },
+  {
+   "n": 24,
+   "paymentHash": "0xf5190caaf7668d3a96fd43542292adfaf69018a230cd94355232e0a5e89ba415",
+   "outcome": "cancelled",
+   "rank": 12,
+   "seat": null
+  },
+  {
+   "n": 41,
+   "paymentHash": "0xfc7c38bb696daf3cf64a740fc027b55f481c94f6fd4e6853d95064b6c02d9068",
+   "outcome": "cancelled",
+   "rank": 39,
+   "seat": null
+  }
+ ],
+ "tickets": [
+  {
+   "paymentHash": "0x0773900cc83ecfcf46a805070e175dfa25268fcccf0a5fad9e9350f81d330ed7",
+   "preimage": "0x0b513000f78cd3944fb21d0df61b458e1da4c16bf197a415c86bb0941e31ac8f"
+  }
+ ],
+ "ticketNote": "The one winning ticket in this fixture was already used at the gate (Dec 17, on camera). Unused tickets stay out of the repo: a ticket's secret is what gets you in."
+}

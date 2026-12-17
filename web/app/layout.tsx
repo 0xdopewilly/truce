@@ -9,7 +9,7 @@ import ModeNotice from "@/components/mode/ModeNotice";
 
 export const metadata: Metadata = {
   title: "Truce — fair ticket ballots on Fiber",
-  description: "Enter a ballot and your money is locked, not spent. Winners pay in a second over Fiber. Everyone else's money never moved.",
+  description: "Enter a ballot and your money is locked, not spent. Winners pay within seconds over Fiber. Everyone else's money never moved.",
 };
 export const viewport: Viewport = { themeColor: "#06070a", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
