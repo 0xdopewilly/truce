@@ -5,7 +5,7 @@
 **Ticket ballots where entering doesn't cost you anything.**
 Built on Fiber Network hold invoices, with every draw checkable on CKB.
 
-**[Open the live app →](https://truce-ballot.vercel.app)** &nbsp;·&nbsp; [Try it in 4 minutes](#try-it-in-4-minutes) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [For judges](#for-judges) &nbsp;·&nbsp; [Run it yourself](#run-it-yourself) &nbsp;·&nbsp; [FAQ](#faq)
+**[Open the live app →](https://truce-ballot.vercel.app)** &nbsp;·&nbsp; **[▶ Watch the 2-minute demo](https://youtu.be/s2Yf5Rtr27w)** &nbsp;·&nbsp; [Try it in 4 minutes](#try-it-in-4-minutes) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [For judges](#for-judges) &nbsp;·&nbsp; [Run it yourself](#run-it-yourself) &nbsp;·&nbsp; [FAQ](#faq)
 
 <img src="docs/img/home.jpg" alt="Truce home page: 'The ticket war ends here.' with live counters for holds placed, seats won, next draw and refunds owed" width="100%">
 
@@ -318,7 +318,7 @@ The site checks the live node when a page loads, so live mode comes back on its 
 on. The code is in [`web/lib/backup.ts`](web/lib/backup.ts) (the rules) and [`web/lib/mode.ts`](web/lib/mode.ts)
 (the switch). To try it any time, add `?mode=backup` to a page's address (`?mode=auto` goes back).
 
-The video shows the live Fiber run: real hold invoices, settles and cancels on the nodes.
+The [demo video](https://youtu.be/s2Yf5Rtr27w) shows the live Fiber run: real hold invoices, settles and cancels on the nodes.
 
 ## Live numbers
 
@@ -375,6 +375,8 @@ logs are in `fiber/runs/`.
 ---
 
 ## For judges
+
+**Demo video (2:05):** [https://youtu.be/s2Yf5Rtr27w](https://youtu.be/s2Yf5Rtr27w). **Live app:** [truce-ballot.vercel.app](https://truce-ballot.vercel.app).
 
 How Truce maps to each judging criterion:
 
